@@ -6,6 +6,7 @@ import { cleanTeaser, teaserPreview } from "@/lib/home-picks";
 import { ageLimit, isSoftOpen } from "@/lib/age";
 import { publicClient } from "@/lib/supabase/public";
 import { regionFromText } from "@/lib/region";
+import { isEnded, untilLabel } from "@/lib/immersive";
 import { brandOf } from "@/lib/cafe";
 import BookingOpen from "@/components/BookingOpen";
 import ReserveLink from "@/components/ReserveLink";
@@ -69,7 +70,7 @@ async function getTheme(id: string): Promise<ThemeDetail | null> {
   try {
     const first = await publicClient()
       .from("catalog")
-      .select(`${THEME_COLUMNS},booking_open,price,created_at`)
+      .select(`${THEME_COLUMNS},booking_open,price,created_at,run_until`)
       .eq("id", id)
       .maybeSingle();
     if (!first.error) return (first.data as ThemeDetail | null) ?? null;
@@ -139,6 +140,8 @@ export async function generateMetadata({
     ),
     description,
     alternates: { canonical: `/theme/${t.id}` },
+    // 끝난 기간 한정 공연은 페이지는 남기되(다녀온 사람 기록용) 검색 결과에서는 빠지게
+    ...(isEnded(t.run_until) ? { robots: { index: false } } : {}),
     openGraph: {
       title: `${t.name} | ${SITE_NAME}`,
       description,
@@ -373,7 +376,14 @@ export default async function ThemePage({
       </div>
 
       <div className="mt-3">
-        <BookingOpen rule={t.booking_open} />
+        {isEnded(t.run_until) ? (
+          <div className="rounded-2xl border-2 border-edge bg-ink px-4 py-3.5">
+            <p className="text-[15px] font-extrabold">이 공연은 {untilLabel(t.run_until)?.replace(/^~|까지$/g, "")}에 끝났어요</p>
+            <p className="mt-0.5 text-[13px] text-cream/70">다녀왔다면 기록은 그대로 남길 수 있어요. 앵콜·연장 소식은 공식 페이지에서 확인해 주세요.</p>
+          </div>
+        ) : (
+          <BookingOpen rule={t.booking_open} />
+        )}
       </div>
 
       {faq.length > 0 && (

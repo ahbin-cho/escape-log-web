@@ -1,3 +1,4 @@
+import { isEnded } from "@/lib/immersive";
 import { cache } from "react";
 import { publicClient } from "@/lib/supabase/public";
 import { brandOf } from "@/lib/cafe";
@@ -27,6 +28,7 @@ export type ThemeRow = {
   booking_open?: string | null; // 예약 오픈 규칙(예: "7일 전 자정")
   price?: number | null; // 1인 가격(원, 0 = 모름)
   created_at?: string | null; // 새로 들어온 테마 정렬용(목록 조회에만 있음)
+  run_until?: string | null; // 기간 한정 공연의 마지막 날(지나면 목록·검색·사이트맵에서 빠짐)
 };
 
 // 이보다 테마가 적은 지역·브랜드는 페이지를 만들지 않는다(얇은 페이지 방지).
@@ -40,11 +42,15 @@ export const getAllThemes = cache(async (): Promise<ThemeRow[]> => {
     const { data } = await publicClient()
       .from("catalog")
       .select(
-        "id,name,cafe,genre,difficulty,fear_level,tags,teaser,time_limit,players,reservation_url,poster_url,booking_open,price,created_at"
+        "id,name,cafe,genre,difficulty,fear_level,tags,teaser,time_limit,players,reservation_url,poster_url,booking_open,price,created_at,run_until"
       )
       .order("created_at", { ascending: true });
     // 크롤링한 장르를 앱 장르로 묶는다(목록 페이지·테마 상세가 같은 기준을 쓰도록)
-    return ((data as ThemeRow[]) ?? []).map((t) => ({ ...t, genre: normalizeGenre(t.genre, t.tags) }));
+    // 끝난 기간 한정 공연(run_until 이 지난 것)은 목록·검색·추천·사이트맵에서 뺀다. 테마 페이지는 남기고 '끝났어요' 표시.
+    const now = new Date();
+    return ((data as ThemeRow[]) ?? [])
+      .filter((t) => !isEnded(t.run_until, now))
+      .map((t) => ({ ...t, genre: normalizeGenre(t.genre, t.tags) }));
   } catch {
     return [];
   }

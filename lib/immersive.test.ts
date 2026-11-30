@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { immersiveKind, priceLabel, splitImmersive, untilLabel } from "./immersive";
+import { immersiveKind, isEnded, priceLabel, splitImmersive, untilLabel } from "./immersive";
 
 describe("immersive", () => {
   it("꼬리표로 연극형/방탈출형을 나눈다", () => {
@@ -47,5 +47,18 @@ describe("immersive", () => {
   it("끝나는 날 글", () => {
     expect(untilLabel("2026-12-31")).toBe("~12/31까지");
     expect(untilLabel(null)).toBeNull();
+  });
+});
+
+describe("isEnded", () => {
+  const now = new Date("2026-11-30T01:00:00Z"); // 한국 11/30 오전 10시
+  it("마지막 날 다음 날부터 끝난 것으로 본다", () => {
+    expect(isEnded("2026-11-29", now)).toBe(true);
+    expect(isEnded("2026-11-30", now)).toBe(false);
+    expect(isEnded("2026-12-27", now)).toBe(false);
+  });
+  it("날짜가 없으면 상설", () => {
+    expect(isEnded(null, now)).toBe(false);
+    expect(isEnded("", now)).toBe(false);
   });
 });
