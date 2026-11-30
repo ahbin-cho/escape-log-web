@@ -1,49 +1,24 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
-/* 비공식클래스 2차 매진 스토리. 정보: 운영자가 본 NOL 예매 화면(11/30) — 12/27 마지막 공연 18:30·21:30 남은 좌석 0.
-   지난 비공식클래스 스토리(어두운 명조)와 다르게, 사이트 스타일(크림·SB어그로·손그림 테두리·탈출귀)로. */
+/* 비공식클래스 2차 매진 스토리. 배경은 비공식클래스 스토리 배경(klass-bg-story.jpg), 문구는 운영자 문구만.
+   정보: 운영자가 본 NOL 예매 화면(11/30) — 12/27 마지막 공연까지 남은 좌석 0. */
 @font-face{font-family:A;src:url(../../../assets/fonts/SBAggroB.woff)}
 @font-face{font-family:P;src:url(../../../assets/fonts/Pretendard-ExtraBold.woff);font-weight:800}
 @font-face{font-family:P;src:url(../../../assets/fonts/Pretendard-Medium.woff);font-weight:500}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:1080px;height:1920px;overflow:hidden;font-family:P;color:#1D1D1D;background:#F5F0E6;position:relative}
-body:before{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(transparent 0 58px,#6E8FB833 58px 61px)}body:after{content:"";position:absolute;top:0;bottom:0;left:96px;width:4px;background:#E2483F66}
+html,body{width:1080px;height:1920px;overflow:hidden;font-family:P;color:#fff;background:#04050A;position:relative}
 .a{position:absolute}
-.rb{position:relative;isolation:isolate}.a.rb{position:absolute}
-.rb::before{content:"";position:absolute;inset:-6px;border:6px solid #1D1D1D;border-radius:inherit;background:var(--fill,#fff);filter:url(#rough);z-index:-1}
-.rb::after{content:"";position:absolute;inset:-6px;border-radius:inherit;background:#1D1D1D;transform:translate(10px,10px);filter:url(#rough);z-index:-2}
-.chip{--fill:#1F2B4A;color:#F5F0E6;border-radius:999px;padding:8px 28px;font:800 34px P}
-h1{font:400 112px/1.12 A;text-align:center;word-break:keep-all}
-h1 em{font-style:normal;color:#D9822B}
-.tk{--fill:#fff;border-radius:28px;padding:34px 44px}
-.tk .d{font:400 46px A}.tk .d small{font:800 30px P;color:#7a7065;margin-left:12px}
-.row{display:flex;justify-content:space-between;align-items:center;margin-top:22px;padding-top:22px;border-top:4px dashed #1D1D1D33;font:800 44px P}
-.row s{color:#9a9086;text-decoration-thickness:5px;text-decoration-color:#E2483F}
-.row b{font:400 50px A;color:#E2483F}
-.stamp{transform:rotate(-12deg);border:8px solid #E2483F;color:#E2483F;font:400 88px/1 A;padding:12px 30px 6px;border-radius:16px;background:#F5F0E6cc}
-.bub{--fill:#FFE7A3;border-radius:28px;padding:20px 30px;font:800 34px/1.35 P}
-.stk{border:5px dashed #1D1D1D66;border-radius:30px;display:grid;place-items:center;font:800 28px P;color:#1D1D1D88}
-.ft{left:70px;right:70px;bottom:80px;display:flex;justify-content:space-between;align-items:baseline;font:500 22px P;color:#7a7065}
-.ft b{font:400 32px A;color:#1D1D1D}
-.pol{--fill:#fff;border-radius:6px;padding:14px 14px 56px;transform:rotate(7deg)}
-.pol img{display:block;width:250px;height:250px;object-fit:cover;object-position:50% 30%}
-.pol span{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:800 22px P;color:#1F2B4A}
-.tape{position:absolute;width:120px;height:34px;background:#F2C14E99;transform:rotate(-8deg)}
-.tk .d{color:#1F2B4A}
-.x{font:400 54px A;color:#E2483F;margin-left:10px}
-.tie{position:absolute;width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:46px solid #B3261E;filter:drop-shadow(0 2px 0 #1D1D1D)}
-</style></head><body><svg width="0" height="0" style="position:absolute"><filter id="rough" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="turbulence" baseFrequency="0.02" numOctaves="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
-<div class="a" style="left:0;right:0;top:260px;text-align:center"><span class="chip rb">🔎 고교탐정단 비공식클래스 · 2차 티켓</span></div>
-<h1 class="a" style="left:50px;right:50px;top:380px">나만 연말<br>잘 보내려던 거<br><em>아니었네…?</em></h1>
-<div class="a tk rb" style="left:110px;right:110px;top:840px">
-  <div class="d">출석부 · 12.27<small>마지막 수업</small></div>
-  <div class="row"><s>18:30</s><b>0석<span class="x">✗</span></b></div>
-  <div class="row"><s>21:30</s><b>0석<span class="x">✗</span></b></div>
-</div>
-<div class="a stamp" style="right:90px;top:790px">매진</div>
-<div class="a pol rb" style="right:70px;top:1235px"><img src="../assets/klass-bg-story.jpg"><span>기억표백의 진실편</span></div><div class="tape" style="right:170px;top:1222px"></div>
-<img class="a" src="../../../public/mascot.png" style="left:70px;top:1250px;width:280px;transform:rotate(-8deg)"><div class="tie" style="left:196px;top:1408px;transform:rotate(-8deg)"></div>
-<div class="a bub rb" style="left:330px;width:360px;top:1290px;font-size:30px;transform:rotate(-2deg)">다들 교복 꺼내 입을<br>계획이었구나… 🥲</div>
-<div class="a" style="left:110px;right:110px;top:1560px;text-align:center;font:800 32px P">못 잡았다면 👇 아직 예매 중인 이머시브</div>
-<div class="a stk" style="left:220px;right:220px;top:1625px;height:110px">(링크 스티커)</div>
-<div class="a ft"><span>정보: NOL 티켓 예매 화면 (11/30)</span><b>방탈깍노트</b></div>
+.shade{inset:0;background:linear-gradient(#000000aa 0%,#00000033 30%,#00000022 55%,#000000aa 85%,#000000dd 100%)}
+h1{left:50px;right:50px;top:330px;text-align:center;font:400 118px/1.14 A;color:#fff;text-shadow:0 6px 0 #3A0508,0 0 40px #000}
+h1 em{font-style:normal;color:#FF4A4F}
+.stamp{left:50%;top:1010px;transform:translateX(-50%) rotate(-10deg);border:12px solid #FF3B42;color:#FF3B42;font:400 190px/1 A;padding:20px 50px 6px;border-radius:26px;background:#0006;text-shadow:0 0 30px #ff283299;box-shadow:0 0 50px #ff283266}
+.stk{left:220px;right:220px;top:1640px;height:110px;border:4px dashed #ffffff88;border-radius:30px;display:grid;place-items:center;font:800 26px P;color:#ffffffaa}
+.ft{left:70px;right:70px;bottom:80px;display:flex;justify-content:space-between;align-items:baseline;font:500 22px P;color:#ffffffaa}
+.ft b{font:400 30px A;color:#fff}
+</style></head><body>
+<img class="a" src="../assets/klass-bg-story.jpg" style="inset:0;width:1080px;height:1920px;object-fit:cover">
+<div class="a shade"></div>
+<h1 class="a">나만 연말<br>잘 보내려던 거<br><em>아니었네…?</em></h1>
+<div class="a stamp">매진</div>
+<div class="a stk">(링크 스티커)</div>
+<div class="a ft"><span>비공식클래스 2차 티켓 · NOL 예매 화면 (11/30)</span><b>방탈깍노트</b></div>
 </body></html>
