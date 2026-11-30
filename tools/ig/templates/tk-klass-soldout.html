@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:P;src:url(../../../assets/fonts/Pretendard-ExtraBold.woff);font-weight:800}
+@font-face{font-family:P;src:url(../../../assets/fonts/Pretendard-Medium.woff);font-weight:500}
+@font-face{font-family:M;src:url(../assets/fonts/nanum-myeongjo-korean-800-normal.woff2);font-weight:800}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;font-family:P;color:#EFE7DC;background:#04050A}
+.a{position:absolute}
+.kick{font-family:M;font-weight:800;font-size:26px;letter-spacing:.42em;color:#D9C7A6;display:flex;align-items:center;gap:22px;white-space:nowrap}
+.kick:before,.kick:after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,#D9C7A6aa)}
+.kick:after{background:linear-gradient(90deg,#D9C7A6aa,transparent)}
+.ttl{font-family:M;font-weight:800;letter-spacing:-.04em;line-height:1.14;
+  background:linear-gradient(180deg,#FFFFFF 0%,#E9E1E1 38%,#B9AAAA 52%,#E3D7D7 70%,#9B8E8E 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 0 #3A0508) drop-shadow(0 0 26px rgba(200,20,30,.55))}
+.ttl em{font-style:normal;background:linear-gradient(180deg,#FF6A6A,#D4141E 55%,#7E060C);-webkit-background-clip:text;background-clip:text}
+.red{color:#FF4A4F}
+.big{font-family:M;font-weight:800;letter-spacing:-.02em;color:#FF3B42;text-shadow:0 0 30px rgba(255,40,50,.6),0 3px 0 #3A0508}
+.body{font-weight:500;color:#EFE7DC;line-height:1.6;word-break:keep-all}
+.note{font-weight:500;font-size:22px;line-height:1.55;color:#EFE7DC;opacity:.62;word-break:keep-all}
+.foot{display:flex;justify-content:space-between;font-size:21px;letter-spacing:.22em;opacity:.55}
+.plate{background:rgba(6,6,12,.62);border:1.5px solid rgba(217,199,166,.35);border-radius:6px;backdrop-filter:blur(3px)}
+.vig{inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 35%,rgba(0,0,0,.82) 100%);pointer-events:none}
+.grain{inset:0;opacity:.2;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.slot{display:flex;justify-content:space-between;align-items:center;padding:22px 30px;border:1.5px solid rgba(217,199,166,.35);border-radius:10px;background:rgba(6,6,12,.7);margin-top:16px}
+.slot b{font-weight:800;font-size:40px;color:#EFE7DC}.slot span{font-weight:800;font-size:34px;color:#FF4A4F}
+.stamp{position:absolute;right:70px;top:905px;transform:rotate(-14deg);border:7px solid #FF3B42;color:#FF3B42;font-family:M;font-weight:800;font-size:64px;padding:6px 26px;border-radius:12px;opacity:.92;text-shadow:0 0 18px rgba(255,40,50,.5);box-shadow:0 0 30px rgba(255,40,50,.35)}
+.stk{border:4px dashed rgba(239,231,220,.55);border-radius:28px;display:grid;place-items:center;font-weight:800;font-size:26px;color:rgba(239,231,220,.6)}
+</style></head><body>
+<img class="a" src="../assets/klass-bg-story.jpg" style="inset:0;width:1080px;height:1920px">
+<div class="a vig"></div><div class="a grain"></div>
+<div class="a kick" style="left:90px;right:90px;top:250px">UNOFFICIAL KLASS · 2차 티켓</div>
+<div class="a ttl" style="left:80px;right:80px;top:320px;font-size:108px;text-align:center">나만 연말<br>잘 보내려고 한 거<br><em>아니었구나…</em></div>
+<div class="a big" style="left:0;right:0;top:760px;text-align:center;font-size:124px">2차도 매진</div>
+<div class="a plate" style="left:110px;right:110px;top:950px;padding:26px 34px 34px">
+  <div class="body" style="font-size:30px;font-weight:800">12.27 (일) · 마지막 공연</div>
+  <div class="slot"><b>18:30</b><span>남은 좌석 0</span></div>
+  <div class="slot"><b>21:30</b><span>남은 좌석 0</span></div>
+</div>
+<div class="stamp">SOLD OUT</div>
+<div class="a body" style="left:110px;right:110px;top:1400px;font-size:30px;text-align:center">11/30 낮 12시에 열린 2차 티켓,<br>마지막 날까지 자리가 다 찼어요 🫠</div>
+<div class="a plate" style="left:110px;right:110px;top:1530px;padding:22px 30px">
+  <div class="body" style="font-size:26px;opacity:.8">못 잡았다면, 아직 예매 중인 이머시브</div>
+  <div class="body" style="font-size:30px;font-weight:800;margin-top:6px">카지노: 게임의 법칙 (대전) ~12/31<br>인사이드 더 플레이: 카지노X (명동)</div>
+</div>
+<div class="a stk" style="left:220px;right:220px;top:1720px;height:96px">(링크 스티커 · talkkaknote.com/immersive)</div>
+<div class="a foot" style="left:90px;right:90px;bottom:60px"><span>정보: NOL 티켓 예매 화면 (11/30)</span><span>방탈깍노트</span></div>
+</body></html>

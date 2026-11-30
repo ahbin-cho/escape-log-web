@@ -515,6 +515,12 @@ POSTS = [
 1. 스토리 [+] → 1.jpg
 2. [스티커] → [링크] → https://play33.kr/reservation?branch=8 → 스티커 글자 '일심여관 예약' → 점선 칸 위에
 3. [스티커] → [멘션] → @play33_official → [스토리] 공유"""},
+  {"dir": "45_11-30_스토리_비공식클래스_2차매진", "pages": [f"{T}/tk-klass-soldout.html"], "size": STORY,
+   # 운영자가 본 NOL 예매 화면(11/30): 12/27 마지막 공연 18:30·21:30 '전석 0'. 우리 그림으로 다시 그림(화면 캡처는 안 씀).
+   "how": """오늘(11/30) 아무 때나. 스토리 1장.
+1. 스토리 [+] → 1.jpg
+2. [스티커] → [링크] → https://talkkaknote.com/immersive?utm_source=instagram&utm_medium=story&utm_campaign=klass-soldout → 점선 칸 위에
+3. [스티커] → [멘션] → 공식 계정이 검색되면(블랙헤이븐 등, 확인된 계정만) 빈 곳에 → [스토리] 공유"""},
   {"dir": "41_아무때나_피드_자물쇠파_상상락원테이블", "pages": [f"{T}/lock{i}.html" for i in range(1, 6)], "size": FEED, "tags_max": 15,
    "caption": """자물쇠 푸는 맛에 방탈출 하는 사람? 🔐
 방에 갇히는 대신, 자물쇠 잔뜩 달린 테이블에 앉아서 푸는 방탈출이 있어요.
