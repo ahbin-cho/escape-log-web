@@ -102,9 +102,9 @@ export async function generateMetadata({
   params: { id: string };
 }): Promise<Metadata> {
   const t = await getTheme(params.id);
-  if (!t) {
-    return { title: "테마를 찾을 수 없어요", robots: { index: false } };
-  }
+  // 없는(지워진) 테마는 진짜 404 로. 본문에서만 notFound() 하면 app/loading.tsx 때문에 스트리밍이 먼저 시작돼
+  // 상태 코드가 200(가짜 404)이 된다 → 구글이 'noindex 로 제외됨'에 계속 남김. 메타데이터는 스트리밍 전에 처리된다.
+  if (!t) notFound();
   const region = regionFromText(t.cafe);
   const bits = [
     `장르 ${t.genre}`,
