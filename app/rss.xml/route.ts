@@ -43,7 +43,7 @@ export async function GET() {
       // 줄거리 전체(예약·이용 안내는 걷어냄)를 본문으로 싣는다(네이버 RSS 가이드: 본문 전체 포함)
       const desc = [cleanTeaser(t.teaser ?? ""), meta].filter(Boolean).join(" — ");
       return `    <item>
-      <title>${esc(`${t.name} — ${t.cafe} 방탈출${region ? ` (${region})` : ""}`)}</title>
+      <title>${esc(`${t.name} | ${t.cafe} 방탈출${region ? ` (${region})` : ""}`)}</title>
       <link>${esc(url)}</link>
       <guid isPermaLink="true">${esc(url)}</guid>
       <description>${esc(desc)}</description>
@@ -57,7 +57,7 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${esc(`${SITE_NAME} — 새로 들어온 방탈출 테마`)}</title>
+    <title>${esc(`${SITE_NAME} | 새로 들어온 방탈출 테마`)}</title>
     <link>${esc(SITE_URL)}</link>
     <description>${esc(SITE_DESCRIPTION)}</description>
     <language>ko</language>

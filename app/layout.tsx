@@ -9,7 +9,7 @@ import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "방탈깍노트 — 방탈출 기록장·달력 다이어리, 취향 진단·추천",
+    default: "방탈깍노트 | 방탈출 기록장·달력 다이어리, 취향 진단·추천",
     template: "%s · 방탈깍노트"
   },
   description: SITE_DESCRIPTION,
@@ -73,13 +73,13 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: "ko_KR",
     url: SITE_URL,
-    title: "방탈깍노트 — 나만의 방탈출 아카이브",
+    title: "방탈깍노트 | 나만의 방탈출 아카이브",
     description:
       "기록·취향 진단·추천·친구 궁합까지. 방탈러를 위한 올인원 서비스."
   },
   twitter: {
     card: "summary_large_image",
-    title: "방탈깍노트 — 나만의 방탈출 아카이브",
+    title: "방탈깍노트 | 나만의 방탈출 아카이브",
     description: "기록·취향 진단·추천·친구 궁합까지. 방탈러를 위한 올인원."
   }
 };

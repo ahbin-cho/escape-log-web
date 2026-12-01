@@ -58,7 +58,7 @@ describe("짧은 제목·설명 늘리기", () => {
     expect(padDescription(long, "꼬리")).toBe(long);
   });
   it("짧은 제목에만 설명을 붙인다", () => {
-    expect(padTitle("Carder — 셜록홈즈 방탈출", "난이도·예약 정보")).toBe("Carder — 셜록홈즈 방탈출 난이도·예약 정보");
+    expect(padTitle("Carder | 셜록홈즈 방탈출", "난이도·예약 정보")).toBe("Carder | 셜록홈즈 방탈출 난이도·예약 정보");
     const long = "가".repeat(MIN_TITLE);
     expect(padTitle(long, "꼬리")).toBe(long);
   });
