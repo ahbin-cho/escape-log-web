@@ -85,6 +85,19 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#1c1530;font-fam
 @keyframes pop{to{transform:translate(260px,-40px) scale(.55) rotate(8deg)}}
 .ft{left:0;right:0;bottom:40px;z-index:6;text-align:center;font:800 22px P;color:#ffffffcc}
 .ft b{font:400 30px A;color:#fff;margin-left:10px}
+
+/* 버튼을 누르면 화면이 반응: A = 시작·다음·선택, 십자키 ↓ = 커서 내리기·꿀팁 한 줄씩 */
+@keyframes press{0%,100%{transform:none;box-shadow:0 8px 0 #1c1530}35%{transform:translateY(7px) scale(.94);box-shadow:0 1px 0 #1c1530;filter:brightness(.8)}}
+@keyframes ring{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.9)}}
+@keyframes dpress{0%,100%{transform:none}35%{transform:translateY(6px) rotateX(18deg)}}
+@keyframes dflash{0%,100%{opacity:0}30%{opacity:1}}
+.btn{box-shadow:0 8px 0 #1c1530}
+.bA{animation:press .22s 3.2s, press .22s 4.4s, press .22s 6.05s, press .22s 7.65s, press .22s 9.45s}
+.rA{width:130px;height:130px;border-radius:50%;border:6px solid #ffe066;opacity:0;animation:ring .45s 3.2s, ring .45s 4.4s, ring .45s 6.05s, ring .45s 7.65s, ring .45s 9.45s}
+.dpad{animation:dpress .22s 6.5s, dpress .22s 6.85s, dpress .22s 7.2s, dpress .22s 7.9s, dpress .22s 8.15s, dpress .22s 8.4s, dpress .22s 8.65s;transform-origin:50% 50%}
+.dd{left:155px;top:925px;width:60px;height:62px;background:#ffe066;border-radius:0 0 10px 10px;opacity:0;animation:dflash .22s 6.5s, dflash .22s 6.85s, dflash .22s 7.2s, dflash .22s 7.9s, dflash .22s 8.15s, dflash .22s 8.4s, dflash .22s 8.65s}
+.hl{left:18px;right:18px;top:40px;height:58px;background:#ffffff26;border-left:8px solid #ffe066;animation:hl 1.6s 6.2s step-end forwards}
+@keyframes hl{0%{top:40px}18.75%{top:98px}40.6%{top:156px}62.5%{top:214px}100%{top:214px}}
 </style></head><body>
 <div class="a bg"></div>
 <div class="a sp" style="left:60px;top:420px">🐟</div><div class="a sp" style="right:70px;top:500px;animation-delay:.8s">🌼</div>
@@ -99,15 +112,15 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#1c1530;font-fam
       <div class="a s s1"><div class="a ttl">RCADE<br>VILLAGE</div><div class="a ko">알케이드 빌리지</div><div class="a ps">PRESS START</div></div>
       <div class="a s s2"><canvas id="px" width="128" height="96" class="a" style="left:0;top:0;width:100%;height:100%;image-rendering:pixelated"></canvas><div class="a q">예? 갑자기요?</div>
         <div class="a dlg"><div class="who">▶ 마을 이장 A</div><div class="tw"><span class="l1">"우수마을 평가원이...</span><span class="l2">한! 시! 간! 뒤에 도착한답니다~!"</span></div></div></div>
-      <div class="a s s3"><div class="a st">STAGE ▶ <b>상상의문 수원 2호점</b><br>장르 ▶ 아케이드<br>난이도 ▶ <b>★★★★</b><br>인원 ▶ 2~6명 · 80분</div><div class="a tm">평가원 도착까지<span></span></div></div>
+      <div class="a s s3"><div class="a hl"></div><div class="a st">STAGE ▶ <b>상상의문 수원 2호점</b><br>장르 ▶ 아케이드<br>난이도 ▶ <b>★★★★</b><br>인원 ▶ 2~6명 · 80분</div><div class="a tm">평가원 도착까지<span></span></div></div>
       <div class="a s s5"><div class="a tip"><h4>💡 후기 꿀팁 (블로그 후기 2편)</h4><ul><li style="animation-delay:7.95s">▶ 귀여운 게임 속 마을, 방이 많아요</li><li style="animation-delay:8.2s">▶ 메인 + 서브 스토리</li><li style="animation-delay:8.45s">▶ 서브는 힌트 ✕ 관찰력 싸움</li><li style="animation-delay:8.7s">▶ 공포 0 · 3~4인 추천</li></ul><small>공식 정보 아님 · 다녀온 사람들 후기 기준</small></div></div>
       <div class="a s s4"><div class="a heart">💓</div><div class="a dk">마을 파산 막으러<br>곧 출동!</div></div>
     </div>
     <div class="a flash"></div>
   </div>
   <div class="a brand">TALKKAK <i>BOY</i></div>
-  <div class="a dpad"></div>
-  <div class="a btn" style="left:640px;top:790px">A</div><div class="a btn" style="left:500px;top:870px">B</div>
+  <div class="a dpad"></div><div class="a dd"></div>
+  <div class="a rA" style="left:630px;top:780px"></div><div class="a btn bA" style="left:640px;top:790px">A</div><div class="a btn" style="left:500px;top:870px">B</div>
   <div class="a pill" style="left:300px;top:1020px"></div><div class="a pill" style="left:430px;top:1020px"></div>
 </div>
 <div class="a ft">포스터·정보: 상상의문 공식<b>방탈깍노트</b></div>
