@@ -10,7 +10,8 @@
 html,body{width:1080px;height:1920px;overflow:hidden;background:#1c1530;font-family:G;color:#fff}
 .a{position:absolute}
 /* 배경: 포스터의 청록·빨강·보라 */
-.bg{inset:0;background:linear-gradient(160deg,#2b8c8f 0%,#5a3f8f 45%,#c8344a 100%)}
+.bg{inset:0;background:url(../assets/arcade-village-bg.jpg) center/cover}
+.bg:after{content:"";position:absolute;inset:0;background:linear-gradient(#1c153088 0%,#1c153022 22%,#1c153000 40%,#1c153000 90%,#1c1530bb 100%)}
 .grid{inset:0;background-image:linear-gradient(#ffffff14 2px,transparent 2px),linear-gradient(90deg,#ffffff14 2px,transparent 2px);background-size:60px 60px}
 .sp{font-size:64px;animation:fl 3s ease-in-out infinite alternate}
 @keyframes fl{to{transform:translateY(-30px) rotate(8deg)}}
@@ -85,7 +86,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#1c1530;font-fam
 .ft{left:0;right:0;bottom:40px;z-index:6;text-align:center;font:800 22px P;color:#ffffffcc}
 .ft b{font:400 30px A;color:#fff;margin-left:10px}
 </style></head><body>
-<div class="a bg"></div><div class="a grid"></div>
+<div class="a bg"></div>
 <div class="a sp" style="left:60px;top:420px">🐟</div><div class="a sp" style="right:70px;top:500px;animation-delay:.8s">🌼</div>
 <div class="a sp" style="left:40px;top:1500px;animation-delay:.4s">⭐</div><div class="a sp" style="right:30px;top:1600px;animation-delay:1.1s">🎣</div>
 <div class="a ins">▼ INSERT CARTRIDGE ▼</div>
