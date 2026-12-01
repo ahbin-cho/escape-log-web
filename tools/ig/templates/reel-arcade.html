@@ -43,7 +43,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#1c1530;font-fam
 .flash{inset:0;background:#fff;opacity:0;animation:fl1 .35s 1.5s}
 @keyframes fl1{0%,100%{opacity:0}30%{opacity:1}}
 .s1{animation:show 0s 1.7s forwards, hide 0s 3.4s forwards;background:linear-gradient(#2b8c8f,#5a3f8f)}
-.s2{animation:show 0s 3.4s forwards, hide 0s 6.2s forwards;background:#87c9e8}
+.s2{animation:show 0s 3.4s forwards, hide 0s 6.2s forwards;background:#9fd8f0}
 .s3{animation:show 0s 6.2s forwards, hide 0s 7.8s forwards;background:#0d0f1a}
 .s5{animation:show 0s 7.8s forwards, hide 0s 9.6s forwards;background:#2b8c8f}
 .s4{animation:show 0s 9.6s forwards;background:linear-gradient(#5a3f8f,#c8344a)}
@@ -55,13 +55,13 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#1c1530;font-fam
 /* 대화창 */
 .sea{left:0;right:0;bottom:0;height:150px;background:repeating-linear-gradient(90deg,#3d7fd1 0 40px,#4a8fe0 40px 80px)}
 .boat{left:90px;top:120px;font-size:120px}
-.dlg{left:24px;right:24px;bottom:24px;height:290px;background:#fff;border:6px solid #1c1530;border-radius:14px;padding:20px 24px;color:#1c1530}
-.who{font-size:32px;color:#c8344a}
-.tw{font-size:38px;line-height:1.35;margin-top:8px}
+.dlg{left:20px;right:20px;bottom:18px;height:220px;background:#fff;border:6px solid #1c1530;border-radius:14px;padding:20px 24px;color:#1c1530}
+.who{font-size:28px;color:#c8344a}
+.tw{font-size:29px;line-height:1.35;margin-top:6px;white-space:nowrap}
 .tw span{display:block;clip-path:inset(0 100% 0 0)}
 .tw .l1{animation:type .8s 3.6s steps(14) forwards}.tw .l2{animation:type 1s 4.5s steps(18) forwards}
 @keyframes type{to{clip-path:inset(0 0 0 0)}}
-.q{left:250px;top:40px;font:400 54px A;color:#c8344a;text-shadow:3px 3px 0 #fff;opacity:0;animation:show 0s 5.6s forwards}
+.q{left:250px;top:26px;white-space:nowrap;font:400 44px A;color:#c8344a;text-shadow:3px 3px 0 #fff;opacity:0;animation:show 0s 5.6s forwards}
 /* 스테이지 */
 .st{left:30px;right:30px;top:40px;font-size:34px;line-height:1.7;color:#fff}
 .st b{color:#ffe066}
@@ -97,7 +97,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#1c1530;font-fam
   <div class="a bez"><div class="a led"></div>
     <div class="a scr">
       <div class="a s s1"><div class="a ttl">RCADE<br>VILLAGE</div><div class="a ko">알케이드 빌리지</div><div class="a ps">PRESS START</div></div>
-      <div class="a s s2"><div class="a boat">⛵</div><div class="a" style="left:420px;top:150px;font-size:90px">🏡</div><div class="a sea"></div><div class="a q">예? 갑자기요?</div>
+      <div class="a s s2"><canvas id="px" width="128" height="96" class="a" style="left:0;top:0;width:100%;height:100%;image-rendering:pixelated"></canvas><div class="a q">예? 갑자기요?</div>
         <div class="a dlg"><div class="who">▶ 마을 이장 A</div><div class="tw"><span class="l1">"우수마을 평가원이...</span><span class="l2">한! 시! 간! 뒤에 도착한답니다~!"</span></div></div></div>
       <div class="a s s3"><div class="a st">STAGE ▶ <b>상상의문 수원 2호점</b><br>장르 ▶ 아케이드<br>난이도 ▶ <b>★★★★</b><br>인원 ▶ 2~6명 · 80분</div><div class="a tm">평가원 도착까지<span></span></div></div>
       <div class="a s s5"><div class="a tip"><h4>💡 후기 꿀팁 (블로그 후기 2편)</h4><ul><li style="animation-delay:7.95s">▶ 귀여운 게임 속 마을, 방이 많아요</li><li style="animation-delay:8.2s">▶ 메인 + 서브 스토리</li><li style="animation-delay:8.45s">▶ 서브는 힌트 ✕ 관찰력 싸움</li><li style="animation-delay:8.7s">▶ 공포 0 · 3~4인 추천</li></ul><small>공식 정보 아님 · 다녀온 사람들 후기 기준</small></div></div>
@@ -111,4 +111,75 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#1c1530;font-fam
   <div class="a pill" style="left:300px;top:1020px"></div><div class="a pill" style="left:430px;top:1020px"></div>
 </div>
 <div class="a ft">포스터·정보: 상상의문 공식<b>방탈깍노트</b></div>
+
+<script>
+/* 이장 A 픽셀아트 반복(19번 프롬프트 방식): 128x96 논리 화면 → 정수배 확대, 24색, 10fps 끊김.
+   상태: IDLE(낚시·숨쉬기) → NOTICE(!) → SHOCK(펄쩍·땀·반짝) → RECOVER. 릴스 시간표(3.4~6.2초)에 맞춘다. */
+(function(){
+const P={sky:'#9fd8f0',sky2:'#c8ecf8',cloud:'#ffffff',sea:'#3d7fd1',sea2:'#4a95e6',foam:'#d8f4ff',wood:'#a0643c',wood2:'#7a4528',
+ sand:'#f2d38c',grass:'#5cc46a',roofR:'#d6453f',roofT:'#2fb3a8',wall:'#fff3dc',door:'#7a4528',
+ hat:'#e8c25a',hat2:'#b88a2a',skin:'#f5c9a0',skin2:'#d89a72',must:'#ffffff',shirt:'#3fae6a',shirt2:'#2b7f4c',pants:'#6b4a8f',ink:'#1c1530',
+ bang:'#ff3b4a',sweat:'#7fd0ff',spark:'#ffe066'};
+const c=document.getElementById('px'),g=c.getContext('2d');g.imageSmoothingEnabled=false;
+const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x|0,y|0,w|0,h|0)};
+const T0=performance.now();
+const sweat=[[0,0,0],[0,0,0],[0,0,0]], sparks=[];for(let i=0;i<10;i++)sparks.push([0,0,0,0,0]);
+function scene(f){
+  R(0,0,128,40,P.sky);R(0,28,128,12,P.sky2);
+  const cx=(f*0.5)%160-20; R(cx,8,14,3,P.cloud);R(cx+3,6,8,2,P.cloud);R((cx+70)%160-20,14,10,2,P.cloud);
+  // 오른쪽 섬과 집
+  R(84,34,44,8,P.sand);R(88,30,40,5,P.grass);
+  R(96,20,14,10,P.wall);R(94,16,18,5,P.roofR);R(101,24,4,6,P.door);
+  R(114,22,10,8,P.wall);R(113,18,12,5,P.roofT);
+  // 바다
+  R(0,40,128,56,P.sea);
+  for(let y=46;y<96;y+=7){const o=(f+y)%8; for(let x=-8;x<128;x+=16)R(x+o,y,6,1,P.sea2);}
+  R(0,40,128,1,P.foam);
+  // 선착장
+  R(4,46,52,4,P.wood);for(let x=6;x<56;x+=8)R(x,46,1,4,P.wood2);R(8,50,2,10,P.wood2);R(46,50,2,10,P.wood2);
+}
+function fish(f){ const k=f%40; if(k<10){const y=[0,-3,-5,-6,-6,-5,-3,0,2,4][k]; R(74,52+y,5,2,P.roofR);R(73,53+y,1,1,P.ink);R(79,51+y,2,4,P.roofR);} }
+function chief(x,y,st,f){
+  const bob=(st==='IDLE'&&(f>>2)%2)?1:0, jump=st==='SHOCK'?[0,3,6,8,8,6,3,0][Math.min(7,(f-st0)|0)]:0;
+  y=y+bob-jump;
+  const armUp=st==='SHOCK', wide=st!=='IDLE';
+  // 다리·몸
+  R(x+4,y+20,3,6,P.pants);R(x+9,y+20,3,6,P.pants);R(x+3,y+26,4,1,P.ink);R(x+9,y+26,4,1,P.ink);
+  R(x+2,y+11,12,10,P.shirt);R(x+2,y+18,12,3,P.shirt2);
+  // 팔
+  if(armUp){R(x,y+4,2,8,P.shirt);R(x+14,y+4,2,8,P.shirt);R(x,y+2,2,2,P.skin);R(x+14,y+2,2,2,P.skin);}
+  else{R(x+14,y+12,2,6,P.shirt);R(x+15,y+17,2,2,P.skin);R(x,y+12,2,6,P.shirt);}
+  // 머리
+  R(x+3,y+4,10,8,P.skin);R(x+3,y+10,10,2,P.skin2);
+  R(x+5,y+7,1,wide?2:1,P.ink);R(x+10,y+7,1,wide?2:1,P.ink);
+  R(x+4,y+10,8,2,P.must);R(x+5,y+12,6,1,P.must);
+  if(st==='SHOCK')R(x+7,y+12,2,2,P.ink);
+  // 밀짚모자(놀라면 들썩)
+  const hy=y+(st==='SHOCK'?-3:0);R(x,hy+3,16,2,P.hat);R(x+3,hy,10,3,P.hat);R(x+3,hy+2,10,1,P.hat2);
+  // 낚싯대(IDLE·NOTICE)
+  if(!armUp){R(x+16,y+10,1,8,P.wood2);R(x+17,y+6,1,5,P.wood2);R(x+18,y+3,1,4,P.wood2);
+    const ty=y+3, bobber=(f>>1)%4<2?0:1; g.fillStyle=P.ink;for(let k=0;k<22;k++)g.fillRect(x+19+k,ty+((k*k)/40|0),1,1); R(x+40,ty+12+bobber,2,2,P.bang);}
+  return y;
+}
+let st0=0;
+function loop(){
+  const t=(performance.now()-T0)/1000, f=Math.floor(t*10);
+  let st='IDLE'; if(t>=4.35&&t<4.85)st='NOTICE'; else if(t>=4.85&&t<5.65)st='SHOCK'; else if(t>=5.65)st='RECOVER';
+  if(st==='SHOCK'&&st0===0)st0=f; 
+  const shake=(st==='SHOCK'&&f%2)?1:0;
+  g.save();g.translate(shake,0);
+  scene(f);fish(f);
+  const cy=chief(26,18,st==='RECOVER'?'IDLE':st,f);
+  if(st==='NOTICE'&&f%2===0){R(32,cy-12,3,7,P.bang);R(32,cy-4,3,2,P.bang);}
+  if(st==='SHOCK'){ // 느낌표 두 개 + 땀 + 반짝
+    R(26,cy-14,2,6,P.bang);R(26,cy-7,2,2,P.bang);R(38,cy-14,2,6,P.bang);R(38,cy-7,2,2,P.bang);
+    const k=f-st0; R(22-(k%4),cy+2+k,2,3,P.sweat);R(44+(k%3),cy+4+k,2,3,P.sweat);
+    for(let i=0;i<6;i++){const a=i/6*6.283+k*.3, r=8+k*1.5; const sx=34+Math.round(Math.cos(a)*r), sy=cy+8+Math.round(Math.sin(a)*r*.7); if(k<8)R(sx,sy,1,1,k<4?'#ffffff':P.spark);}
+  }
+  g.restore();
+  requestAnimationFrame(loop);
+}
+loop();
+})();
+</script>
 </body></html>
