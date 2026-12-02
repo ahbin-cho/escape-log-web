@@ -1,0 +1,26 @@
+/* 운영자 노트: 수원 공포 연방 도전(기억 → 데이투어). 정보는 플레이33·둠이스케이프 공식 예약 화면(2026-12-02 확인).
+   기억: 공포·드라마 · 공포 2 · 난이도 2 · 60분 · 2~6명 / 데이투어: 난이도 ★4 · 70분 · 2~5명(공포도 공식 표기 없음 → 숫자 안 씀).
+   예약 오픈: 데이투어 7일 전 밤 11:45(우리 DB, 공식 기준) · 기억은 12/2 낮 기준 12/8 까지만 열려 있었고 운영자가 "토요일 10시"로 알고 있음 → 밤 10시로 적음(12/2 밤 확인 예정). */
+@font-face{font-family:A;src:url(../../../assets/fonts/SBAggroB.woff)}
+@font-face{font-family:P;src:url(../../../assets/fonts/Pretendard-ExtraBold.woff);font-weight:800}
+@font-face{font-family:P;src:url(../../../assets/fonts/Pretendard-Medium.woff);font-weight:500}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;overflow:hidden;font-family:P;color:#F5F0E6;background:#151216;position:relative}
+body:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#5a121a66,transparent 65%),radial-gradient(#ffffff0c 1.5px,transparent 1.8px);background-size:auto,28px 28px}
+.a{position:absolute}
+.top{left:60px;right:60px;top:56px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+.rb{position:relative;isolation:isolate;border-radius:24px}.a.rb{position:absolute}
+.rb::before{content:"";position:absolute;inset:-6px;border:6px solid #000;border-radius:inherit;background:var(--fill,#F5F0E6);filter:url(#rough);z-index:-1}
+.rb::after{content:"";position:absolute;inset:-6px;border-radius:inherit;background:#000;transform:translate(9px,9px);filter:url(#rough);z-index:-2}
+.chip{--fill:#C8344A;border-radius:999px;padding:6px 22px;font:800 27px P;color:#fff}
+.pg{--fill:#F5F0E6;border-radius:999px;padding:5px 18px;font:800 24px P;color:#1D1D1D}
+h1{left:60px;right:60px;top:140px;font:400 86px/1.13 A;z-index:5;word-break:keep-all}
+h1 em{font-style:normal;color:#FF5A66}
+.sub{left:62px;right:60px;font:500 31px/1.5 P;color:#d9d0c4;z-index:5;word-break:keep-all}.sub b{font-weight:800;color:#fff}
+.post{border:6px solid #000;border-radius:14px;box-shadow:10px 10px 0 #000;display:block}
+.card{--fill:#F5F0E6;color:#1D1D1D;padding:26px 32px}
+.row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:3px dashed #1d1d1d33;font:800 30px P}.row:first-child{border-top:0}
+.row span{font-weight:500;color:#5a5248}
+.q{font:400 38px/1.35 A;color:#1D1D1D;word-break:keep-all}
+.ft{left:60px;right:60px;bottom:36px;display:flex;justify-content:space-between;align-items:baseline;font:500 20px P;color:#a59c90;z-index:5}
+.ft b{font:400 28px A;color:#F5F0E6}
