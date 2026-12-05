@@ -1,5 +1,6 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
+import TabBar from "@/components/TabBar";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import MiniGameFab from "@/components/MiniGameFab";
@@ -175,6 +176,7 @@ export default function RootLayout({
         <MiniGameFab />
         <AttributionCapture />
         <SiteFooter />
+        <TabBar />
       </body>
     </html>
   );

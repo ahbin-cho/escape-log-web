@@ -363,7 +363,7 @@ export default function RecordsPage() {
       {/* 떠 있는 '기록하기': 휴대폰에서는 아래 탭 메뉴 위 */}
       <Link
         href="/new"
-        className="fixed bottom-[88px] right-4 z-20 rounded-full bg-candy px-[18px] py-3 text-[15px] font-extrabold text-edge shadow-float transition-opacity duration-200 active:opacity-80 sm:bottom-8 sm:right-8"
+        className="fixed bottom-[88px] right-4 z-20 rounded-full bg-candy px-[18px] py-3 text-[15px] font-extrabold text-edge shadow-float transition-opacity duration-200 active:opacity-80 md:bottom-8 md:right-8"
       >
         + 기록하기
       </Link>

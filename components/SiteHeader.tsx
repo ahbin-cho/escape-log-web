@@ -106,21 +106,7 @@ export default function SiteHeader() {
             ))}
         </nav>
       </div>
-      {/* 모바일: 헤더 아래 가로 줄로 탐색 메뉴(데스크톱은 위 nav 에) */}
-      <nav aria-label="둘러보기" className="no-scrollbar mx-auto flex max-w-5xl gap-1.5 overflow-x-auto px-4 pb-2.5 md:hidden">
-        {/* 모바일 줄은 좁아 끝이 잘리니 hot 을 맨 앞에 */}
-        {[...EXPLORE.filter((m) => m.hot), ...EXPLORE.filter((m) => !m.hot)].map((m) => (
-          <Link
-            key={m.href}
-            href={m.href}
-            className={`rough-sm shrink-0 whitespace-nowrap rounded-full border-2 px-3 py-1 text-[13px] font-bold transition hover:border-candy hover:text-candy ${
-              m.hot ? "border-candy bg-candy/15" : "border-edge/30 bg-panel"
-            }`}
-          >
-            {m.label}
-          </Link>
-        ))}
-      </nav>
+      {/* 모바일 메뉴는 아래 탭(components/TabBar)으로 옮김(운영자 결정 2026-12-05) */}
     </header>
   );
 }
