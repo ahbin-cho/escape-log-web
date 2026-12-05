@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import RecordMemo from "@/components/RecordMemo";
 import type { EscapeRecord } from "@/lib/store";
 import { RATING_LABELS } from "@/lib/terms";
 import { coverDate, shelvesByYear, type Book } from "@/lib/bookshelf";
@@ -112,6 +113,7 @@ function RecordSheet({ book: b, posters, onClose }: { book: Book; posters: Poste
         </dl>
 
         {r.oneLiner && <p className="mt-4 text-[15px] leading-relaxed text-cream/85 [word-break:keep-all]">“{r.oneLiner}”</p>}
+        <RecordMemo record={r} className="mt-3" />
 
         <div className="mt-5 flex gap-2">
           <ShareRecordButton

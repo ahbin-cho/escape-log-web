@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
+import RecordMemo from "@/components/RecordMemo";
 import type { EscapeRecord } from "@/lib/store";
 import { ratingLabel } from "@/lib/terms";
 import { groupByMonth, reachedMilestone, recordDate } from "@/lib/diary";
@@ -34,6 +36,15 @@ export default function DiaryView({
 }) {
   const months = groupByMonth(records);
   const posters = usePosterIndex();
+  // 메모를 펼친 기록(목록 탭에서만 보이던 메모를 여기서도 보게, 운영자 요청 2026-12-05)
+  const [openMemo, setOpenMemo] = useState<Set<string>>(new Set());
+  const toggleMemo = (id: string) =>
+    setOpenMemo((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
 
   return (
     <div className="space-y-7">
@@ -93,7 +104,20 @@ export default function DiaryView({
                     </div>
 
                   </div>
+                  {openMemo.has(r.id) && <RecordMemo record={r} className="ml-[60px] mt-2.5" />}
                   <div className="flex justify-end gap-2 pb-3 pt-1.5">
+                    {r.memo?.trim() && (
+                      <button
+                        type="button"
+                        onClick={() => toggleMemo(r.id)}
+                        aria-expanded={openMemo.has(r.id)}
+                        className={`rounded-lg border px-3 py-1.5 text-xs font-extrabold ${
+                          openMemo.has(r.id) ? "border-edge bg-candy/20" : "border-line"
+                        }`}
+                      >
+                        📝 메모{openMemo.has(r.id) ? " 접기" : ""}
+                      </button>
+                    )}
                     <ShareRecordButton
                       record={r}
                       number={n}

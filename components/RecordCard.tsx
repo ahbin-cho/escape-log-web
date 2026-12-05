@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import RecordMemo from "@/components/RecordMemo";
 import type { EscapeRecord } from "@/lib/store";
 import { fearLabel } from "@/lib/terms";
 import { usePosterIndex } from "@/lib/use-poster-index";
@@ -75,12 +76,7 @@ export default function RecordCard({ record, number }: { record: EscapeRecord; n
               {record.themeType && <span>{record.themeType}방</span>}
             </p>
           )}
-          {record.memo && (
-            <p className="rounded-lg bg-ink p-3 text-cream/85">
-              <span className="mb-1 block text-[11px] font-extrabold text-cream/70">나만 보는 메모</span>
-              {record.memo}
-            </p>
-          )}
+          <RecordMemo record={record} />
           <div className="flex gap-2">
             <Link
               href={guest ? "/login?mode=signup&guest=1&next=/records" : `/edit/${record.id}`}
