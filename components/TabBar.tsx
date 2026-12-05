@@ -79,12 +79,12 @@ export default function TabBar() {
       >
         {TABS.map((t) => {
           const on = t.match(pathname);
-          // 가운데 홈: 위로 살짝 솟은 주황 동그라미 + 탈출귀(사이트 버튼처럼 먹선·그림자)
+          // 가운데 홈: 위로 살짝 솟은 동그라미 + 탈출귀(먹선, 그림자 없음). 홈에 있으면 주황
           if (t.href === "/") {
             return (
               <Link key={t.href} href="/" aria-current={on ? "page" : undefined} aria-label="홈" className="flex min-h-[62px] flex-1 flex-col items-center justify-end gap-0.5 pb-1.5">
                 <span
-                  className={`-mt-6 flex h-[54px] w-[54px] items-center justify-center rounded-full border-[2.5px] border-[#1D1D1D] shadow-[3px_3px_0_0_#1D1D1D] transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none ${
+                  className={`-mt-6 flex h-[54px] w-[54px] items-center justify-center rounded-full border-[2.5px] border-[#1D1D1D] transition active:scale-95 ${
                     on ? "bg-candy" : "bg-[#FFFCF6]"
                   }`}
                 >

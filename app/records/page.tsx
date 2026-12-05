@@ -24,8 +24,6 @@ import { nextMilestone, playNumbers } from "@/lib/diary";
 import { shelfStats } from "@/lib/bookshelf";
 
 type View = "calendar" | "shelf" | "diary" | "list";
-const VIEWS: View[] = ["calendar", "shelf", "diary", "list"];
-const VIEW_KEY = "escapelog:records:view";
 
 type Result = "전체" | "성공" | "실패";
 type ThemeType = "전체" | "장치" | "자물쇠" | "문제" | "혼합";
@@ -54,22 +52,9 @@ export default function RecordsPage() {
   const [view, setView] = useState<View>("calendar");
   const [filterOpen, setFilterOpen] = useState(false);
 
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(VIEW_KEY) as View | null;
-      if (saved && VIEWS.includes(saved)) setView(saved);
-    } catch {
-      // 기본값(달력) 유지
-    }
-  }, []);
-
+  // 들어올 때는 늘 달력(운영자 결정 2026-12-05). 예전엔 마지막에 본 화면을 기억해 그걸로 열었다.
   function changeView(v: View) {
     setView(v);
-    try {
-      window.localStorage.setItem(VIEW_KEY, v);
-    } catch {
-      // 무시
-    }
   }
 
   useEffect(() => {
