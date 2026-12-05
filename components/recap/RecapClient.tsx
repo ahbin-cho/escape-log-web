@@ -464,7 +464,7 @@ export default function RecapClient() {
       <div className={`mx-auto max-w-[360px] space-y-2 ${s.fadeUp}`} style={{ animationDelay: "1.6s" }}>
         <div className="flex gap-2">
           <SaveImageButton input={{ ...shown, issued }} />
-          <ShareLinkButton code={mine.code} name={mine.name} />
+          <ShareLinkButton code={mine.code} />
         </div>
         <button type="button" onClick={restart} className="w-full py-2 text-[13px] font-bold text-cream/60 underline underline-offset-2">
           다시 뽑기
@@ -502,24 +502,24 @@ export default function RecapClient() {
 }
 
 // 링크 공유: 휴대폰은 공유 창, 아니면 주소 복사
-function ShareLinkButton({ code, name }: { code: string; name: string }) {
+// 주소만 넘긴다(운영자 요청 2026-12-05). 문구를 같이 넘기면 받는 앱이 주소 앞뒤에 붙여 버린다.
+// 받는 쪽 미리보기 제목은 공유 화면 메타데이터("○○의 방탈출 영수증")가 맡는다.
+function ShareLinkButton({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
   async function share() {
     // 지금 열어 둔 사이트 기준(로컬에서 만든 링크가 아직 배포 안 된 실제 사이트로 가서 깨지지 않게)
     const url = `${typeof window !== "undefined" ? window.location.origin : SITE_URL}${recapPath(code)}`;
-    const text = `${name === "나" ? "내" : `${name}의`} 방탈출 영수증 🧾 너도 뽑아 봐`;
     trackAttributionEvent("recap_share");
     if (typeof navigator.share === "function") {
       try {
-        // 문구와 주소를 줄바꿈으로 나눠 한 덩어리로(받는 앱이 둘을 이어 붙여 주소가 깨지지 않게)
-        await navigator.share({ text: `${text}\n${url}` });
+        await navigator.share({ url });
         return;
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return;
       }
     }
     try {
-      await navigator.clipboard.writeText(`${text}\n${url}`);
+      await navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
