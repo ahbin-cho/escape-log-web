@@ -40,7 +40,7 @@ export default function LoggedOutCTA() {
           다녀온 방은 기록해
         </h1>
         <p className="mt-2 max-w-md text-sm leading-relaxed text-cream/70 [word-break:keep-all]">
-          전국 방탈출 테마를 지역·브랜드·조건으로 찾아보고, 다녀온 방은
+          전국 방탈출 테마를 지역·브랜드·조건으로 찾아보고, 다녀온 방은{" "}
           {MASCOT.name}랑 같이 기록해요. 달력이 포스터로 채워지고, 몇 번째
           방인지, 올해 결산까지 자동으로.{" "}
           <b className="font-extrabold text-cream">1분이면 기록 끝.</b>

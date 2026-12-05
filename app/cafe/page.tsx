@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import ExploreNav from "@/components/ExploreNav";
 import { listedBrands } from "@/lib/catalog-server";
 import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/site";
 
@@ -24,6 +25,7 @@ export default async function CafeIndexPage() {
 
   return (
     <div className="space-y-6">
+      <ExploreNav axis="cafe" />
       <header className="space-y-1">
         <h1 className="text-[22px] font-extrabold leading-tight">
           방탈출 브랜드별 테마

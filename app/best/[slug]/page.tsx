@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import ExploreNav from "@/components/ExploreNav";
 import { notFound } from "next/navigation";
 import ThemeList from "@/components/ThemeList";
 import QuizRow from "@/components/QuizRow";
@@ -151,6 +152,8 @@ export default async function BestConditionPage({ params }: Props) {
         <span aria-hidden>·</span>
         <span className="text-cream/80">{condition.label}</span>
       </nav>
+
+      <ExploreNav axis="best" current={condition.slug} />
 
       <header className="space-y-2">
         <h1 className="text-[22px] font-extrabold leading-tight">

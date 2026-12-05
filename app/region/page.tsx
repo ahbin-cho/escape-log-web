@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ExploreNav from "@/components/ExploreNav";
 import RegionExplorer from "@/components/RegionExplorer";
 import { CHIP } from "@/lib/ui";
 import { listedRegions } from "@/lib/catalog-server";
@@ -11,6 +12,7 @@ export default async function RegionPage() {
 
   return (
     <div className="space-y-8">
+      <ExploreNav axis="region" />
       <RegionExplorer />
 
       {/* 시·도별 정적 페이지로 가는 링크 (크롤러용 진입 경로) */}

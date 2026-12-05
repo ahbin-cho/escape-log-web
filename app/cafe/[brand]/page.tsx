@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { brandFaq, faqLd } from "@/lib/seo";
 import Link from "next/link";
+import ExploreNav from "@/components/ExploreNav";
 import { notFound } from "next/navigation";
 import ThemeList from "@/components/ThemeList";
 import CompareTable from "@/components/CompareTable";
@@ -137,6 +138,8 @@ export default async function BrandPage({ params }: Props) {
         <span aria-hidden>·</span>
         <span className="text-cream/80">{brand}</span>
       </nav>
+
+      <ExploreNav axis="cafe" current={brand} />
 
       <header className="space-y-1">
         <h1 className="text-[22px] font-extrabold leading-tight">

@@ -96,8 +96,10 @@ describe("todayOpening", () => {
   it("오전 11시 오픈: 3시엔 이미 열림", () => {
     expect(todayOpening("14일 전 오전 11시", FRI_3PM)!.opened).toBe(true);
   });
-  it("시각 모름·대략·넉넉은 뺀다", () => {
-    expect(todayOpening("6일 전", FRI_3PM)).toBeNull();
+  it("시각 모름은 시각 미정, 대략·넉넉은 뺀다", () => {
+    const t = todayOpening("6일 전", FRI_3PM)!;
+    expect(t.label).toBe("시각 미정");
+    expect(md(t.date)).toBe("11/19(목)");
     expect(todayOpening("약 4주 전", FRI_3PM)).toBeNull();
     expect(todayOpening("몇 달 앞까지", FRI_3PM)).toBeNull();
   });

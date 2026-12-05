@@ -15,7 +15,7 @@ const navLink =
 
 // 클릭해서 둘러볼 곳 위주(운영자 요청 2026-12-05).
 const EXPLORE = [
-  { href: "/best", label: "조건별" },
+  { href: "/best", label: "조건·취향" },
   { href: "/cafe", label: "브랜드" },
   { href: "/region", label: "지역" },
   { href: "/feed", label: "모두의 후기" },

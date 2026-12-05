@@ -147,9 +147,9 @@ export function shortRule(raw: string | null | undefined): string {
 }
 
 // 홈 "오늘 예약 열리는 방"(운영자 요청 2026-12-05): 오늘(한국 시간) 정해진 시각에 새 날짜가 열리는지.
-// 시각을 정확히 아는 규칙만(대략·시각 모름·넉넉은 뺀다). 자정 오픈은 "오늘 밤 12시"(= 내일 0시)로 본다.
+// 대략·넉넉은 뺀다. 시각을 모르는 "N일 전"은 시각 미정(minutes -1)으로. 자정 오픈은 "오늘 밤 12시"(= 내일 0시)로 본다.
 export type TodayOpening = {
-  minutes: number; // 오늘 몇 분에 열리나(자정 오픈은 24*60)
+  minutes: number; // 오늘 몇 분에 열리나(자정 오픈은 24*60, 시각 미정은 -1)
   label: string; // "오늘 오후 2시", "오늘 밤 12시"
   date: Ymd; // 그때 열리는 이용일
   opened: boolean; // 이미 열렸나
@@ -160,7 +160,10 @@ export function todayOpening(raw: string | null | undefined, now: Date): TodayOp
   const k = kstParts(now);
   const today: Ymd = { y: k.y, m: k.m, d: k.d };
   if (rule.kind === "daily") {
-    if (rule.minutes === null || rule.approx) return null;
+    if (rule.approx) return null;
+    if (rule.minutes === null) {
+      return { minutes: -1, label: "시각 미정", date: addDays(today, rule.days), opened: false };
+    }
     if (rule.minutes === 0) {
       return { minutes: 24 * 60, label: "오늘 밤 12시", date: addDays(today, rule.days + 1), opened: false };
     }

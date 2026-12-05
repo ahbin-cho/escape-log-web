@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { sortGroupsPosterFirst } from "@/lib/ui";
 import { faqLd, padDescription, regionFaq } from "@/lib/seo";
 import Link from "next/link";
+import ExploreNav from "@/components/ExploreNav";
 import { notFound } from "next/navigation";
 import ThemeList from "@/components/ThemeList";
 import QuizRow from "@/components/QuizRow";
@@ -146,6 +147,8 @@ export default async function RegionThemesPage({ params }: Props) {
         <span aria-hidden>·</span>
         <span className="text-cream/80">{region}</span>
       </nav>
+
+      <ExploreNav axis="region" current={region} />
 
       <header className="space-y-1">
         <h1 className="text-[22px] font-extrabold leading-tight">

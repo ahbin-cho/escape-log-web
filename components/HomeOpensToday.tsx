@@ -1,5 +1,6 @@
 import { parseOpenRule } from "@/lib/booking-open";
 import { brandOf } from "@/lib/cafe";
+import { districtFromText, regionFromText } from "@/lib/region";
 import { getAllThemes } from "@/lib/catalog-server";
 import HomeOpensTodayClient, { type OpenCafe } from "@/components/HomeOpensTodayClient";
 
@@ -13,18 +14,21 @@ export default async function HomeOpensToday() {
     const raw = t.booking_open?.trim();
     if (!raw) continue;
     const r = parseOpenRule(raw);
-    const exact = (r.kind === "daily" && r.minutes !== null && !r.approx) || r.kind === "weekly";
+    const exact = (r.kind === "daily" && !r.approx) || r.kind === "weekly";
     if (!exact) continue;
     const c = byCafe.get(t.cafe) ?? {
       cafe: t.cafe,
       brand: brandOf(t.cafe),
+      area: districtFromText(t.cafe) ?? regionFromText(t.cafe) ?? "기타",
       rule: raw,
       count: 0,
       themes: [],
       reserve: null,
     };
     c.count++;
-    if (c.themes.length < 3) c.themes.push({ id: t.id, name: t.name, genre: t.genre, poster: t.poster_url ?? null });
+    // 대표 포스터 1장: 포스터 있는 테마를 우선
+    if (c.themes.length === 0 || (!c.themes[0].poster && t.poster_url))
+      c.themes = [{ id: t.id, name: t.name, genre: t.genre, poster: t.poster_url ?? null }];
     if (!c.reserve && t.reservation_url) c.reserve = { url: t.reservation_url, themeId: t.id, themeName: t.name };
     byCafe.set(t.cafe, c);
   }
