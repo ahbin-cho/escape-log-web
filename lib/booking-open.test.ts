@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { md, openStatus, parseOpenRule, shortRule } from "./booking-open";
+import { md, openStatus, parseOpenRule, shortRule, todayOpening } from "./booking-open";
 
 // 2026-11-13(금) 한국 시간 15:00 = UTC 06:00
 const FRI_3PM = new Date("2026-11-13T06:00:00Z");
@@ -77,5 +77,34 @@ describe("openStatus", () => {
     expect(md(s.lastBookable!)).toBe("11/20(금)");
     expect(md(s.next!.date)).toBe("11/21(토)");
     expect(s.next!.when).toBe("내일 오후 7시");
+  });
+});
+
+describe("todayOpening", () => {
+  it("자정 오픈은 오늘 밤 12시, openStatus 의 다음 날짜와 같다", () => {
+    const t = todayOpening("7일 전 자정", FRI_3PM)!;
+    expect(t.label).toBe("오늘 밤 12시");
+    expect(t.opened).toBe(false);
+    expect(md(t.date)).toBe(md(openStatus("7일 전 자정", FRI_3PM)!.next!.date));
+  });
+  it("오후 6시 오픈: 3시엔 아직, 날짜는 13일 뒤", () => {
+    const t = todayOpening("13일 전 오후 6시", FRI_3PM)!;
+    expect(t.label).toBe("오늘 오후 6시");
+    expect(t.opened).toBe(false);
+    expect(md(t.date)).toBe("11/26(목)");
+  });
+  it("오전 11시 오픈: 3시엔 이미 열림", () => {
+    expect(todayOpening("14일 전 오전 11시", FRI_3PM)!.opened).toBe(true);
+  });
+  it("시각 모름·대략·넉넉은 뺀다", () => {
+    expect(todayOpening("6일 전", FRI_3PM)).toBeNull();
+    expect(todayOpening("약 4주 전", FRI_3PM)).toBeNull();
+    expect(todayOpening("몇 달 앞까지", FRI_3PM)).toBeNull();
+  });
+  it("매주 규칙은 그 요일에만", () => {
+    expect(todayOpening("매주 월요일 오전 10시 (다음 주 7일치)", FRI_3PM)).toBeNull();
+    const t = todayOpening("매주 금요일 오후 6시 (다음 주 7일치)", FRI_3PM)!;
+    expect(t.opened).toBe(false);
+    expect(md(t.date)).toBe("11/16(월)");
   });
 });

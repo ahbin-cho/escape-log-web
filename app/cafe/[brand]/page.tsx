@@ -13,10 +13,12 @@ import {
   listedBrands,
   listedRegions,
   staticParam,
+  getAllThemes,
   themesByBrand,
   type ThemeRow,
 } from "@/lib/catalog-server";
 import { regionFromText } from "@/lib/region";
+import { conditionsForThemes, neighborBrands } from "@/lib/related";
 import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/site";
 
 // DB(catalog)를 고치면 10분 안에 화면에 반영된다(재배포 불필요). 새 브랜드·지역도 첫 방문 때 페이지가 생긴다.
@@ -78,8 +80,12 @@ export default async function BrandPage({ params }: Props) {
   if (!data) notFound();
   const { brand, themes, sections } = data;
 
-  const [regions, brands] = await Promise.all([listedRegions(), listedBrands()]);
+  const [regions, brands, all] = await Promise.all([listedRegions(), listedBrands(), getAllThemes()]);
   const regionPages = new Set<string>(regions.map((r) => r.key));
+  // 서로 이어 보기(2026-12-05): 이 브랜드 테마가 걸리는 조건, 같은 지역의 다른 브랜드(없으면 테마 많은 순)
+  const conds = conditionsForThemes(themes, all);
+  const near = neighborBrands(brand, all);
+  const otherBrands = near.length > 0 ? near : brands.filter((b) => b.key !== brand).slice(0, 12);
 
   const faq = brandFaq(brand, themes); // 숫자로 바로 답하는 문답(검색·AI 답변용)
 
@@ -170,11 +176,25 @@ export default async function BrandPage({ params }: Props) {
         );
       })}
 
+      {conds.length > 0 && (
+        <nav className="space-y-3 border-t border-line pt-6">
+          <h2 className="text-lg font-extrabold">{brand}에서 이런 방 찾기</h2>
+          <ul className="flex flex-wrap gap-1.5">
+            {conds.map(({ condition: c, count }) => (
+              <li key={c.slug}>
+                <Link href={`/best/${c.slug}`} className={CHIP}>
+                  {c.label} <span className="text-cream/60">{count}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
       <nav className="space-y-3 border-t border-line pt-6">
-        <h2 className="text-lg font-extrabold">다른 브랜드</h2>
+        <h2 className="text-lg font-extrabold">{near.length > 0 ? "같은 지역의 다른 브랜드" : "다른 브랜드"}</h2>
         <ul className="flex flex-wrap gap-1.5">
-          {brands
-            .filter((b) => b.key !== brand)
+          {otherBrands
             .map((b) => (
               <li key={b.key}>
                 <Link

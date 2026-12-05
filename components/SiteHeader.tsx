@@ -13,6 +13,14 @@ const navBase =
 const navLink =
   "rounded-lg px-2.5 py-1.5 text-sm font-bold text-cream/80 transition hover:bg-edge/10 hover:text-cream";
 
+// 클릭해서 둘러볼 곳 위주(운영자 요청 2026-12-05).
+const EXPLORE = [
+  { href: "/best", label: "조건별" },
+  { href: "/cafe", label: "브랜드" },
+  { href: "/region", label: "지역" },
+  { href: "/feed", label: "모두의 후기" },
+];
+
 export default function SiteHeader() {
   const router = useRouter();
   const [email, setEmail] = useState<string | null>(null);
@@ -64,15 +72,12 @@ export default function SiteHeader() {
         </Link>
         <nav className="flex flex-wrap items-center justify-end gap-0.5 sm:gap-1.5">
           <SearchButton />
-          <Link href="/feed" className={`${navLink} hidden sm:inline-block`}>
-            모두의 후기
-          </Link>
-          <Link href="/quiz" className={`${navLink} hidden sm:inline-block`}>
-            취향 찾기
-          </Link>
-          <Link href="/best" className={`${navLink} hidden sm:inline-block`}>
-            방 찾기
-          </Link>
+          {/* 취향 찾기는 헤더에서 뺌(운영자 결정 2026-12-05). 탐색 메뉴는 EXPLORE 한 곳에서 */}
+          {EXPLORE.map((m) => (
+            <Link key={m.href} href={m.href} className={`${navLink} hidden md:inline-block`}>
+              {m.label}
+            </Link>
+          ))}
           <Link href="/new" className={`${navBase} mx-1 bg-candy text-white shadow-cute`}>
             기록 추가
           </Link>
@@ -93,6 +98,18 @@ export default function SiteHeader() {
             ))}
         </nav>
       </div>
+      {/* 모바일: 헤더 아래 가로 줄로 탐색 메뉴(데스크톱은 위 nav 에) */}
+      <nav aria-label="둘러보기" className="no-scrollbar mx-auto flex max-w-5xl gap-1.5 overflow-x-auto px-4 pb-2.5 md:hidden">
+        {EXPLORE.map((m) => (
+          <Link
+            key={m.href}
+            href={m.href}
+            className="rough-sm shrink-0 whitespace-nowrap rounded-full border-2 border-edge/30 bg-panel px-3 py-1 text-[13px] font-bold transition hover:border-candy hover:text-candy"
+          >
+            {m.label}
+          </Link>
+        ))}
+      </nav>
     </header>
   );
 }

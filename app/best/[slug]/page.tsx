@@ -13,10 +13,12 @@ import {
 import {
   decodeParam,
   getAllThemes,
+  listedRegions,
   staticParam,
   type ThemeRow,
 } from "@/lib/catalog-server";
 import { regionFromText, REGIONS } from "@/lib/region";
+import { brandsForThemes } from "@/lib/related";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 // 조건 목록은 코드에 있고, 걸리는 테마는 DB 에서 10분마다 다시 읽는다(재배포 불필요).
@@ -87,6 +89,8 @@ export default async function BestConditionPage({ params }: Props) {
   const data = await load(params.slug);
   if (!data) notFound();
   const { condition, themes, sections, all } = data;
+  const topBrands = brandsForThemes(themes); // 서로 이어 보기(2026-12-05)
+  const regionPages = new Set<string>((await listedRegions()).map((r) => r.key));
   const others = listedConditions(all).filter(
     (x) => x.condition.slug !== condition.slug
   );
@@ -188,8 +192,28 @@ export default async function BestConditionPage({ params }: Props) {
             <span className="text-sm font-normal text-cream/60">{list.length}개</span>
           </h2>
           <ThemeList themes={posterFirst(list)} limit={8} />
+          {regionPages.has(region) && (
+            <Link href={`/region/${region}`} className="inline-block text-[13px] text-cream/60 hover:text-cream">
+              {region} 방탈출 전체 보기 →
+            </Link>
+          )}
         </section>
       ))}
+
+      {topBrands.length > 0 && (
+        <nav className="space-y-3">
+          <h2 className="text-lg font-extrabold">{condition.label} 테마가 많은 브랜드</h2>
+          <ul className="flex flex-wrap gap-1.5">
+            {topBrands.map((b) => (
+              <li key={b.key}>
+                <Link href={`/cafe/${b.key}`} className={CHIP}>
+                  {b.key} <span className="text-cream/60">{b.count}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
 
       <section className="space-y-3">
         <QuizRow title="이 중에서 뭘 골라야 할지 모르겠다면?" sub={condition.quizCta} />
