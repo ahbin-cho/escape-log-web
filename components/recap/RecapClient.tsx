@@ -511,14 +511,15 @@ function ShareLinkButton({ code, name }: { code: string; name: string }) {
     trackAttributionEvent("recap_share");
     if (typeof navigator.share === "function") {
       try {
-        await navigator.share({ title: "방탈출 영수증 뽑기", text, url });
+        // 문구와 주소를 줄바꿈으로 나눠 한 덩어리로(받는 앱이 둘을 이어 붙여 주소가 깨지지 않게)
+        await navigator.share({ text: `${text}\n${url}` });
         return;
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return;
       }
     }
     try {
-      await navigator.clipboard.writeText(`${text} ${url}`);
+      await navigator.clipboard.writeText(`${text}\n${url}`);
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {

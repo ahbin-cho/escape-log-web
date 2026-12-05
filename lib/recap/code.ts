@@ -130,7 +130,9 @@ export function encodeRecap(r: RecapShare): string {
 
 export function decodeRecap(raw: string): RecapShare | null {
   try {
-    const code = decodeURIComponent(raw);
+    // 메신저가 공유 문구를 주소 뒤에 이어 붙이는 일이 있다("…코드%20내 방탈출 영수증…").
+    // 코드에 쓰는 글자(영숫자·-·_·~)가 끝나는 데서 자른다.
+    const code = (decodeURIComponent(raw).match(/^[0-9A-Za-z_~-]+/) ?? [""])[0];
     const [main, brandPart, ...more] = code.split("~");
     const len = BODY_LEN[main[7]];
     if (more.length || !len || !new RegExp(`^[0-9a-z]{${7 + len}}[A-Za-z0-9_-]*$`).test(main)) return null;
@@ -196,7 +198,7 @@ export function decodeRecap(raw: string): RecapShare | null {
 
 // 친구 궁합·팀 조합에 쓰는 진단 코드 = 앞 7자 + 별명
 export function quizCodeOf(recapCode: string): string {
-  const main = decodeURIComponent(recapCode).split("~")[0];
+  const main = (decodeURIComponent(recapCode).match(/^[0-9A-Za-z_~-]+/) ?? [""])[0].split("~")[0];
   return main.slice(0, 7) + main.slice(7 + (BODY_LEN[main[7]] ?? 25));
 }
 

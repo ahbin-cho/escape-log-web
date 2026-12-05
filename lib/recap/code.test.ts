@@ -75,6 +75,16 @@ describe("영수증 공유 코드", () => {
     expect(d.stats.count).toBe(999);
     expect(d.stats.spend).toBe(46655000);
   });
+  it("메신저가 주소 뒤에 공유 문구를 붙여도 읽는다", () => {
+    const code = encodeRecap(share());
+    const tail = encodeURIComponent(" 내 방탈출 영수증 🧾 너도 뽑아 봐");
+    expect(decodeRecap(`${code}${tail}`)).toEqual(decodeRecap(code));
+    expect(decodeRecap(`${code}\n다음 줄`)).toEqual(decodeRecap(code));
+    // 실제로 받은 주소(판 2, 별명 없음)
+    const real = "d0223322q2i1vi46001800b9j500zzzz2132%20%EB%82%B4%20%EB%B0%A9%ED%83%88%EC%B6%9C%20%EC%98%81%EC%88%98%EC%A6%9D%20%F0%9F%A7%BE%20%EB%84%88%EB%8F%84%20%EB%BD%91%EC%95%84%20%EB%B4%90";
+    expect(decodeRecap(real)?.stats.count).toBeGreaterThan(0);
+    expect(quizCodeOf(real)).toBe("d022332");
+  });
   it("깨진 코드는 null", () => {
     const code = encodeRecap(share());
     expect(decodeRecap(code.slice(0, 20))).toBeNull();
