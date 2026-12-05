@@ -6,13 +6,16 @@ import Poster from "@/components/Poster";
 import { posterSrc } from "@/lib/ui";
 import type { CandidateTheme } from "@/lib/store";
 import { recommendForQuiz, type QuizRec, type QuizValues } from "@/lib/quiz";
-import { districtFromText } from "@/lib/region";
+import { districtFromText, regionFromText } from "@/lib/region";
+import { openStatus, shortRule } from "@/lib/booking-open";
+import { CHIP } from "@/lib/ui";
 import { brandOf } from "@/lib/cafe";
 import { ANYWHERE } from "@/lib/recap/data";
 import s from "./recap.module.css";
 
 // 영수증 아래 추천. 결과 화면을 길게 늘이지 않게 한 줄짜리 카드로 3개 + 단골 브랜드 2개.
 // 누르면 테마 상세(?from=recap) → 예약 클릭이 'recap' 으로 집계된다.
+// 카드마다 다음 예약 오픈(있으면), 맨 아래는 테마 찾기(지역·브랜드·조건)로 잇는 칩.
 export default function RecapRecs({
   catalog,
   values,
@@ -66,8 +69,42 @@ export default function RecapRecs({
           </ul>
         </>
       )}
+      <ExploreMore place={place} brand={brand} />
     </section>
   );
+}
+
+// 테마 찾기로 이어 가기: 서식지의 시/도 → 지역 페이지, 단골 브랜드 → 브랜드 페이지, 그리고 조건·취향
+function ExploreMore({ place, brand }: { place: string; brand: string | null }) {
+  const region = place === ANYWHERE ? null : regionFromText(place);
+  const links = [
+    region && { href: `/region/${encodeURIComponent(region)}`, label: `📍 ${region} 테마 전체` },
+    brand && { href: `/cafe/${encodeURIComponent(brand)}`, label: `🏠 ${brand} 테마 전체` },
+    { href: "/best", label: "🎯 조건·취향으로 더 찾기" },
+  ].filter(Boolean) as { href: string; label: string }[];
+  return (
+    <div className="mt-5">
+      <p className="mb-2 text-[12px] font-bold text-cream/55">더 둘러보기</p>
+      <ul className="flex flex-wrap gap-1.5">
+        {links.map((l) => (
+          <li key={l.href}>
+            <Link href={l.href} className={CHIP}>
+              {l.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// 다음 예약 오픈 한 줄(공식 확인된 booking_open 이 있을 때만). 홈 "오늘 예약 열리는 방"과 같은 규칙.
+function OpenLine({ raw }: { raw?: string }) {
+  if (!raw) return null;
+  const st = openStatus(raw, new Date());
+  if (!st) return null;
+  const text = st.next ? `🔓 다음 오픈 ${st.next.when}${st.approx ? "쯤" : ""}` : st.wide ? "🔓 예약 넉넉" : `🔓 ${shortRule(raw)}`;
+  return <p className="mt-0.5 truncate text-[12px] font-bold text-candy">{text}</p>;
 }
 
 // 같은 브랜드만 줄줄이 나오지 않게: 브랜드마다 1개씩 먼저, 모자라면 나머지로 3개
@@ -113,6 +150,7 @@ function Row({ rec, rank, reason }: { rec: QuizRec; rank?: number; reason?: stri
           <p className="truncate text-[12px] text-cream/60">{rec.cafe}</p>
           {meta && <p className="truncate text-[12px] text-cream/60">{meta}</p>}
           {reason && <p className="mt-0.5 truncate text-[12.5px] font-bold text-cream/85">✓ {reason}</p>}
+          <OpenLine raw={rec.bookingOpen} />
         </div>
         <span className="shrink-0 pr-1 text-[13px] font-extrabold text-cream/50" aria-hidden>
           ›
