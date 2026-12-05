@@ -74,14 +74,14 @@ export default function SiteHeader() {
           방탈깍노트
         </Link>
         <nav className="flex flex-wrap items-center justify-end gap-0.5 sm:gap-1.5">
-          <SearchButton />
+          {/* 검색 버튼은 헤더에서 뺌(운영자 결정 2026-12-05). 검색 창은 남김: 홈 검색창·"/" 단축키가 연다 */}
+          <SearchButton trigger={false} />
           {/* 취향 찾기는 헤더에서 뺌(운영자 결정 2026-12-05). 탐색 메뉴는 EXPLORE 한 곳에서 */}
           {EXPLORE.map((m) => (
-            // hot 은 넓은 화면(lg)에서만: md~lg 사이는 자리가 모자라 한 줄이 넘친다
             <Link
               key={m.href}
               href={m.href}
-              className={`${navLink} hidden whitespace-nowrap ${m.hot ? "!text-candy lg:inline-block" : "md:inline-block"}`}
+              className={`${navLink} hidden whitespace-nowrap md:inline-block ${m.hot ? "!text-candy" : ""}`}
             >
               {m.short ?? m.label}
             </Link>

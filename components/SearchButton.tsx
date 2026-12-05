@@ -37,7 +37,9 @@ const MIN_BRAND_THEMES = 3; // 브랜드 페이지가 만들어지는 기준(lib
 const SUGGEST_DEFAULT = ["안 무서운", "강남", "홍대", "공포", "감성", "키이스케이프"];
 
 // 헤더의 테마 검색. 처음 열 때 테마 목록을 한 번 받아 와서, 치는 동안 바로 보여 준다.
-export default function SearchButton() {
+// trigger=false: 버튼은 안 그리고 검색 창만(홈 검색창의 "open-search" 이벤트와 '/' 단축키로 연다).
+// 헤더 검색 버튼은 2026-12-05 운영자 결정으로 뺐다.
+export default function SearchButton({ trigger = true }: { trigger?: boolean } = {}) {
   const router = useRouter();
   const siteRows = useSiteItems();
   const words = siteRows ? toChips(siteRows, kstDate(new Date())).filter((c) => !c.href).map((c) => c.label) : [];
@@ -116,6 +118,7 @@ export default function SearchButton() {
   return (
     <>
       {/* 아이콘만 있으면 눈에 안 띄어서, 검색창처럼 생긴 버튼으로 */}
+      {trigger && (
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -127,6 +130,7 @@ export default function SearchButton() {
         <span className="hidden md:inline">테마·매장·동네 검색</span>
         <kbd className="ml-auto hidden rounded-md border-2 border-edge/30 bg-ink px-1.5 text-[11px] font-bold text-cream/70 md:inline">/</kbd>
       </button>
+      )}
 
       {open && typeof document !== "undefined" && createPortal(
         <div
