@@ -8,6 +8,8 @@
 //    NotAllowedError 로 거절된다(공유 창이 안 열림). 이때만 미리보기 창을 띄워 "한 번 더 누르면 저장"으로 받는다.
 //  · 사용자가 공유 창을 닫은 경우(AbortError)는 조용히 끝낸다.
 //  · 공유가 진행 중이면 다시 눌러도 무시한다.
+//  · 데스크톱은 공유 창 대신 바로 내려받기. 파일 공유에는 제목·문구를 같이 넘기지 않는다(받는 앱에 따로 붙는 것 방지).
+//    data 는 호출하는 쪽 호환용으로만 받아 둔다.
 
 let inFlight = false;
 
@@ -22,9 +24,19 @@ function download(file: File) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
+// 공유 창은 휴대폰(터치 화면)에서만 쓴다. 데스크톱(Mac 등) 공유 창은 이미지를 '파일'과 '그림'
+// 두 가지로 넘겨서 받는 앱에 2장이 붙는 일이 있었다(2026-12-05) → 데스크톱은 바로 내려받기.
+function isTouchPhone(): boolean {
+  try {
+    return window.matchMedia("(pointer: coarse)").matches && !window.matchMedia("(pointer: fine)").matches;
+  } catch {
+    return false;
+  }
+}
+
 function canShareFile(file: File): boolean {
   try {
-    return typeof navigator.share === "function" && !!navigator.canShare?.({ files: [file] });
+    return isTouchPhone() && typeof navigator.share === "function" && !!navigator.canShare?.({ files: [file] });
   } catch {
     return false;
   }
@@ -55,7 +67,7 @@ function showRetry(file: File, data: { title?: string; text?: string }) {
     if (e.target === wrap || act === "close") return close();
     if (act !== "share") return;
     try {
-      await navigator.share({ files: [file], ...data });
+      await navigator.share({ files: [file] });
     } catch (err) {
       // 방금 누른 것인데도 거절되면(드묾) 그때만 내려받기
       if (err instanceof Error && err.name === "NotAllowedError") download(file);
@@ -73,7 +85,7 @@ export async function shareOrDownload(file: File, data: { title?: string; text?:
   }
   inFlight = true;
   try {
-    await navigator.share({ files: [file], ...data });
+    await navigator.share({ files: [file] });
   } catch (err) {
     if (err instanceof Error && err.name === "NotAllowedError") showRetry(file, data);
     // AbortError(닫음)·그 밖의 실패: 공유 창이 이미 열렸을 수 있으니 내려받기로 넘기지 않는다

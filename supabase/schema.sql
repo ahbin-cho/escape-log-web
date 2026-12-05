@@ -283,7 +283,7 @@ create table if not exists public.reservation_clicks (
   theme_id   uuid,
   theme_name text not null check (char_length(theme_name) <= 200),
   cafe       text not null check (char_length(cafe) <= 200),
-  source     text not null check (source in ('theme','card','recommend','home')),
+  source     text not null check (source in ('theme','card','recommend','home','recap')),
   created_at timestamptz not null default now()
 );
 
@@ -405,7 +405,7 @@ create table if not exists public.attribution_events (
   medium     text not null default '' check (char_length(medium) <= 50),
   campaign   text not null default '' check (char_length(campaign) <= 50),
   event      text not null
-             check (event in ('visit','quiz_done','record_saved','signup','reserve_click')),
+             check (event in ('visit','quiz_done','record_saved','signup','reserve_click','recap_done','recap_share')),
   path       text not null default '' check (char_length(path) <= 200),
   created_at timestamptz not null default now()
 );

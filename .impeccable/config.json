@@ -1,0 +1,20 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "bounce-easing",
+        "value": "cubic-bezier(0.3, 1.6, 0.6, 1)",
+        "createdAt": "2026-12-05T08:49:40.332Z",
+        "reason": "Claude judgment: padlock shackle springing open on unlock (recap.module.css .shackle) — literal spring motion of a physical lock"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "cubic-bezier(0.2, 1.8, 0.4, 1)",
+        "createdAt": "2026-12-05T08:49:40.351Z",
+        "reason": "Claude judgment: rubber stamp slamming onto the receipt (recap.module.css .stamp) — literal impact overshoot"
+      }
+    ]
+  }
+}
