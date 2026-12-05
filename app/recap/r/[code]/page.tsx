@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { josa } from "@/lib/josa";
 import Link from "next/link";
 import Image from "next/image";
 import { decodeRecap } from "@/lib/recap/code";
@@ -61,7 +62,7 @@ export default function SharedRecapPage({ params }: Props) {
           🧾 나도 영수증 뽑기
         </Link>
         <p className="mt-2 text-[12.5px] text-cream/65 [word-break:keep-all]">
-          자물쇠 7개, 1분이면 끝나. 다 뽑으면 {r.name}랑 궁합이 바로 나와.
+          자물쇠 7개, 1분이면 끝나. 다 뽑으면 {josa(r.name, "이랑/랑")} 궁합이 바로 나와.
         </p>
       </section>
 

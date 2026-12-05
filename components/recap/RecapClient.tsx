@@ -1,5 +1,6 @@
 "use client";
 
+import { josa } from "@/lib/josa";
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import {
@@ -259,7 +260,7 @@ export default function RecapClient() {
           </div>
           {friend && (
             <p className="mt-4 rounded-2xl bg-[#E49A4A]/20 px-3 py-2.5 text-[13px] font-bold text-white/90 [word-break:keep-all]">
-              🧾 {friend.quiz.name === "친구" ? "친구" : friend.quiz.name}가 보낸 영수증 받았지? 너도 뽑으면 둘 궁합 바로 보여 줄게.
+              🧾 {josa(friend.quiz.name, "이/가")} 보낸 영수증 받았지? 너도 뽑으면 둘 궁합 바로 보여 줄게.
             </p>
           )}
           {(hasRecords || base.quizType) && (

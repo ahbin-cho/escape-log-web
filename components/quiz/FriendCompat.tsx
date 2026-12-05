@@ -1,5 +1,6 @@
 "use client";
 
+import { josa } from "@/lib/josa";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getSavedQuiz } from "@/lib/store";
@@ -37,7 +38,7 @@ export default function FriendCompat({
   if (mine === null) {
     return (
       <section className="rounded-2xl border-2 border-edge bg-candy/10 p-6 text-center">
-        <h2 className="text-xl">{friend.name}랑 나는 잘 맞을까?</h2>
+        <h2 className="text-xl">{josa(friend.name, "이랑/랑")} 나는 잘 맞을까?</h2>
         <p className="mt-2 text-sm text-cream/70">
           너도 진단하면 둘의 궁합이 바로 나와.
         </p>
@@ -55,7 +56,7 @@ export default function FriendCompat({
   const [result] = rankMates(mine, [mate]);
   return (
     <section className="rounded-2xl border-2 border-edge bg-candy/10 p-6 text-center">
-      <h2 className="text-xl">{friend.name}랑 나의 궁합</h2>
+      <h2 className="text-xl">{josa(friend.name, "이랑/랑")} 나의 궁합</h2>
       <p className="mt-3 text-4xl font-extrabold tabular-nums text-candy">
         {result.score}
         <span className="text-xl">점</span>
