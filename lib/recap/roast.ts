@@ -1,5 +1,6 @@
 import type { Draw, Play } from "../quiz/slots";
 import { formatWon } from "./estimate";
+import type { Persona, StatKey } from "./persona";
 
 // ─────────────────────────────────────────────────────────────
 // 팩폭 한 줄 총평 + 칭호. AI 없이 규칙 표로 고른다.
@@ -18,9 +19,11 @@ export interface RoastInput {
   grudges: string[]; // 고른 썰 id
   place: string;
   typeTitle: string;
+  persona?: Persona; // 2단 문답
+  stats?: Record<StatKey, number>; // 능력치 1~5
 }
 
-type Rule = { when: (i: RoastInput) => boolean; line: (i: RoastInput) => string };
+type Rule = { when: (i: RoastInput) => boolean; line: (i: RoastInput) => string; persona?: true }; // persona = 2단 문답·능력치에서 나온 문장
 
 const has = (i: RoastInput, id: string) => i.grudges.includes(id);
 
@@ -51,6 +54,23 @@ const RULES: Rule[] = [
   { when: (i) => has(i, "pt3"), line: () => "방은 끝났는데 단톡방은 아직 탈출 못 했지?" },
   { when: (i) => has(i, "g4"), line: () => "방탈출 하나 보고 KTX 타는 사람, 그게 진짜 원정대야." },
   { when: (i) => has(i, "c5"), line: () => "자정 광클로 잡은 방이라 더 맛있었지?" },
+  // 2단 문답(본업·최애 포인트·인원·남은 10분)
+  { when: (i) => i.persona?.clutch === "radio", line: () => "남은 10분, 무전기가 제일 바빴지? 현명한 선택이었어.", persona: true },
+  { when: (i) => i.persona?.clutch === "allin", line: () => "10분 남기고도 자물쇠에 올인. 그 집념이 탈출을 만든다.", persona: true },
+  { when: (i) => i.persona?.clutch === "command", line: () => "마지막 10분엔 지휘관. 팀원들 귀에 아직 네 목소리 맴돌걸.", persona: true },
+  { when: (i) => i.persona?.clutch === "chill", line: () => "10분 남았는데 구경 중이라니, 이 방의 진짜 관객은 너야.", persona: true },
+  { when: (i) => i.persona?.role === "lead" && i.scared >= 4, line: () => "무섭다면서 문 열리면 제일 먼저 들어가는 거, 그게 진짜 용기야.", persona: true },
+  { when: (i) => i.persona?.role === "mood", line: () => "실패해도 웃으면서 나오는 팀, 그 중심엔 늘 네가 있었지.", persona: true },
+  { when: (i) => i.persona?.payoff === "set", line: () => "장치 스케일에 감동하는 사람. 방 만든 사람이 제일 반기는 손님이야.", persona: true },
+  { when: (i) => i.persona?.payoff === "puzzle", line: () => "깔끔한 문제 하나에 하루가 행복해지는 타입.", persona: true },
+  { when: (i) => i.persona?.payoff === "story", line: () => "엔딩 하나로 일주일 버티는 사람. 여운이 곧 연료야.", persona: true },
+  { when: (i) => i.persona?.payoff === "active", line: () => "방탈출을 운동으로 하는 사람. 오늘 걸음 수 확인해 봐.", persona: true },
+  { when: (i) => i.persona?.party === "solo", line: () => "혼방까지 하는 고수. 무서운 방은 혼자 어떻게 했어?", persona: true },
+  { when: (i) => (i.stats?.deduce ?? 0) >= 5, line: () => "추리력 만렙. 힌트폰이 외로워해.", persona: true },
+  { when: (i) => (i.stats?.drive ?? 0) >= 5, line: () => "추진력 만렙. 자물쇠가 너를 보면 먼저 열린대.", persona: true },
+  { when: (i) => (i.stats?.gadget ?? 0) >= 5, line: () => "장치력 만렙. 숨은 서랍은 다 네가 찾았지.", persona: true },
+  { when: (i) => (i.stats?.team ?? 0) >= 5, line: () => "팀플력 만렙. 너랑 가면 누구든 한 팀이 돼.", persona: true },
+  { when: (i) => (i.stats?.immerse ?? 0) >= 5, line: () => "몰입력 만렙. 나올 때 현실 적응 시간이 필요하지.", persona: true },
   { when: (i) => i.spend >= 500000, line: (i) => `${formatWon(i.spend)}이면 방 하나 차릴 뻔. 근데 또 갈 거잖아.` },
   { when: (i) => i.count <= 5, line: (i) => `아직은 맛보기. ${i.place === "기타" ? "근처" : i.place}에 아직 네가 모르는 명작이 쌓여 있어.` },
   { when: (i) => i.scared >= 5, line: () => "극쫄인데 결국 들어갔잖아. 그게 진짜 용기야." },
@@ -85,10 +105,13 @@ function hash(text: string): number {
 }
 
 export function roast(i: RoastInput): string {
-  const matched = RULES.slice(0, -1).filter((r) => r.when(i)).map((r) => r.line(i));
+  const matched = RULES.slice(0, -1).filter((r) => r.when(i));
+  // 2단 문답에서 나온 문장은 두 배로(내가 고른 답이 총평에 잘 보이게), 유형 한 줄도 두 배로
+  const pool = matched.flatMap((r) => (r.persona ? [r.line(i), r.line(i)] : [r.line(i)]));
   const mine = TYPE_LINES[`${i.draw}-${i.play}`];
-  const pool = [...matched, mine, mine]; // 유형 한 줄은 두 배로(사람마다 다르게)
-  const key = `${i.draw}${i.play}${i.count}${i.scared}${[...i.grudges].sort().join("")}${i.place}`;
+  pool.push(mine, mine);
+  const p = i.persona ?? {};
+  const key = `${i.draw}${i.play}${i.count}${i.scared}${[...i.grudges].sort().join("")}${i.place}${p.role ?? ""}${p.payoff ?? ""}${p.party ?? ""}${p.clutch ?? ""}`;
   return pool[hash(key) % pool.length];
 }
 
@@ -106,6 +129,11 @@ export function award(i: RoastInput & { brand: string | null; brandCount: number
   if (has(i, "g4") || has(i, "g5")) return "원정상";
   if (has(i, "pt3") || has(i, "pt4")) return "분위기 메이커상";
   if (has(i, "c5")) return "광클상";
+  if (has(i, "c7")) return "무전 3연타상";
+  if (i.persona?.clutch === "allin") return "막판 집념상";
+  if (i.persona?.clutch === "command") return "지휘관상";
+  if (i.persona?.clutch === "radio") return "현명한 무전상";
+  if (i.persona?.clutch === "chill") return "마음의 여유상";
   if (i.scared >= 5) return "용기상";
   if (i.scared <= 1) return "강철심장상";
   return ({ rush: "스피드상", analyze: "노힌트 정신상", savor: "감상평상", team: "팀워크상" } as const)[i.play];

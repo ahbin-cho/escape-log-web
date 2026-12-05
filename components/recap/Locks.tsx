@@ -138,17 +138,24 @@ const btn =
   "rough rounded-xl border-[2px] border-[#1D1D1D] bg-[#FFFCF6] font-extrabold text-[#1D1D1D] shadow-[3px_3px_0_0_#1D1D1D] transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_0_#1D1D1D] disabled:opacity-40";
 
 // ── 1. 숫자 자물쇠: 지금까지 몇 방 ─────────────────────────────
+// then 이 있으면 2단: 숫자를 맞춘 뒤 같은 문에서 둘째 질문(베스트 파티 인원)
 export function NumberDial({
   no,
   initial = 0,
   fromRecords = false,
+  then,
+  thenSay,
   onOpen,
 }: {
   no: number;
   initial?: number;
   fromRecords?: boolean;
-  onOpen: (n: number) => void;
+  then?: Q<string>;
+  thenSay?: (v: string) => string;
+  onOpen: (n: number, extra?: string) => void;
 }) {
+  const [stage, setStage] = useState<1 | 2>(1);
+  const [extra, setExtra] = useState<string | null>(null);
   const start = Math.min(999, Math.max(0, initial));
   const [digits, setDigits] = useState<number[]>([Math.floor(start / 100), Math.floor(start / 10) % 10, start % 10]);
   const [open, setOpen] = useState(false);
@@ -166,8 +173,33 @@ export function NumberDial({
       setTimeout(() => setShake(false), 340);
       return;
     }
+    if (then) {
+      setStage(2);
+      return;
+    }
     setOpen(true);
     setTimeout(() => onOpen(value), OPEN_DELAY);
+  }
+
+  function pickExtra(v: string) {
+    if (extra !== null) return;
+    setExtra(v);
+    setOpen(true);
+    setTimeout(() => onOpen(value, v), OPEN_DELAY + 500);
+  }
+
+  if (stage === 2 && then) {
+    return (
+      <Door no={no} kind={then.kind} question={then.question} open={open} say={extra !== null ? (thenSay?.(extra) ?? "") : `${value}방 접수! ${then.hint}`}>
+        <div className="-mt-2 mb-3 flex justify-center gap-1.5" aria-hidden>
+          <span className="h-1.5 w-6 rounded-full bg-[#E49A4A]" />
+          <span className="h-1.5 w-6 rounded-full bg-[#1D1D1D]" />
+        </div>
+        <div className={s.fadeUp}>
+          <ChoiceGrid choices={then.choices} picked={extra} onPick={pickExtra} />
+        </div>
+      </Door>
+    );
   }
 
   const say =
@@ -191,7 +223,7 @@ export function NumberDial({
         {value > 0 ? <>Lv.{tierLevel(value) + 1} · {value >= 100 ? "세 자릿수 클럽" : value >= 10 ? "두 자릿수" : "새싹"}</> : "0방은 안 열려. 한 방은 갔잖아?"}
       </p>
       <button type="button" onClick={submit} disabled={open} className={`${btn} mt-4 w-full bg-[#E49A4A] py-3`}>
-        딸깍, 열기
+        {then ? "다음 칸 →" : "딸깍, 열기"}
       </button>
     </Door>
   );
@@ -520,78 +552,131 @@ export function NameDoor({ no, onDone }: { no: number; onDone: (name: string) =>
 }
 
 // ── 페르소나 자물쇠: 그림·상황(보기 4개, 2열) · 공포 레버(보기 5개, 세기 순 세로) ──
-export function ChoiceLock<V extends string | number>({
+// q2 가 있으면 2단 자물쇠: 첫 답을 고르면 같은 문에 둘째 질문이 뜨고, 둘째까지 골라야 열린다.
+type Q<V> = { kind: string; question: string; hint: string; choices: { emoji: string; label: string; value: V }[] };
+
+export function ChoiceLock<V extends string | number, W extends string | number = never>({
   no,
   q,
   sayOf,
+  q2,
+  sayOf2,
   onPick,
 }: {
   no: number;
-  q: { kind: string; question: string; hint: string; choices: { emoji: string; label: string; value: V }[] };
+  q: Q<V>;
   sayOf: (v: V) => string;
-  onPick: (v: V) => void;
+  q2?: Q<W>;
+  sayOf2?: (w: W) => string;
+  onPick: (v: V, w?: W) => void;
 }) {
-  const [picked, setPicked] = useState<V | null>(null);
-  const lever = q.choices.length === 5;
+  const [first, setFirst] = useState<V | null>(null);
+  const [stage, setStage] = useState<1 | 2>(1);
+  const [second, setSecond] = useState<W | null>(null);
+  const open = q2 ? second !== null : first !== null;
 
-  function pick(v: V) {
-    if (picked !== null) return;
-    setPicked(v);
-    setTimeout(() => onPick(v), OPEN_DELAY + 500);
+  function pick1(v: V) {
+    if (first !== null) return;
+    setFirst(v);
+    if (q2) setTimeout(() => setStage(2), 650);
+    else setTimeout(() => onPick(v), OPEN_DELAY + 500);
+  }
+  function pick2(w: W) {
+    if (second !== null || first === null) return;
+    setSecond(w);
+    setTimeout(() => onPick(first, w), OPEN_DELAY + 500);
   }
 
+  const cur = stage === 1 ? q : q2!;
+  const say =
+    stage === 1
+      ? first !== null
+        ? sayOf(first)
+        : q.hint
+      : second !== null
+        ? (sayOf2?.(second) ?? "")
+        : `${sayOf(first as V)} ${q2!.hint}`;
+
   return (
-    <Door no={no} kind={q.kind} question={q.question} open={picked !== null} say={picked !== null ? sayOf(picked) : q.hint}>
-      {lever ? (
-        <div className="relative pl-7">
-          <div className="absolute bottom-2 left-2 top-2 w-2.5 rounded-full border-[2px] border-[#1D1D1D] bg-gradient-to-b from-[#E49A4A] to-[#5B6B8A]" aria-hidden />
-          <ul className="space-y-1.5">
-            {q.choices.map((c) => {
-              const on = picked === c.value;
-              return (
-                <li key={String(c.value)} className="relative">
-                  <span
-                    className={`absolute -left-[26px] top-1/2 h-4 w-4 -translate-y-1/2 rounded-full border-[2px] border-[#1D1D1D] ${on ? "bg-[#1D1D1D]" : "bg-[#FFFCF6]"}`}
-                    aria-hidden
-                  />
-                  <button
-                    type="button"
-                    onClick={() => pick(c.value)}
-                    disabled={picked !== null && !on}
-                    className={`${btn} flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-[14px] ${on ? `!bg-[#E49A4A] ${s.click}` : ""}`}
-                  >
-                    <span className="text-xl leading-none" aria-hidden>
-                      {c.emoji}
-                    </span>
-                    <span className="[word-break:keep-all]">{c.label}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 gap-2">
-          {q.choices.map((c) => {
-            const on = picked === c.value;
-            return (
-              <button
-                key={String(c.value)}
-                type="button"
-                onClick={() => pick(c.value)}
-                disabled={picked !== null && !on}
-                aria-pressed={on}
-                className={`${btn} flex min-h-[104px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-[13.5px] leading-snug [word-break:keep-all] ${on ? `!bg-[#E49A4A] ${s.click}` : ""}`}
-              >
-                <span className="text-[30px] leading-none" aria-hidden>
-                  {c.emoji}
-                </span>
-                <span>{c.label}</span>
-              </button>
-            );
-          })}
+    <Door no={no} kind={cur.kind} question={cur.question} open={open} say={say}>
+      {q2 && (
+        <div className="-mt-2 mb-3 flex justify-center gap-1.5" aria-hidden>
+          <span className={`h-1.5 w-6 rounded-full ${stage === 1 ? "bg-[#1D1D1D]" : "bg-[#E49A4A]"}`} />
+          <span className={`h-1.5 w-6 rounded-full ${stage === 2 ? "bg-[#1D1D1D]" : "bg-[#1D1D1D]/15"}`} />
         </div>
       )}
+      <div key={stage} className={s.fadeUp}>
+        {stage === 1 ? (
+          <ChoiceGrid choices={q.choices} picked={first} onPick={pick1} />
+        ) : (
+          <ChoiceGrid choices={q2!.choices} picked={second} onPick={pick2} />
+        )}
+      </div>
     </Door>
+  );
+}
+
+// 보기 4개 = 2열 카드, 5개 = 공포 레버(세기 순 세로)
+function ChoiceGrid<V extends string | number>({
+  choices,
+  picked,
+  onPick,
+}: {
+  choices: { emoji: string; label: string; value: V }[];
+  picked: V | null;
+  onPick: (v: V) => void;
+}) {
+  if (choices.length === 5) {
+    return (
+      <div className="relative pl-7">
+        <div className="absolute bottom-2 left-2 top-2 w-2.5 rounded-full border-[2px] border-[#1D1D1D] bg-gradient-to-b from-[#E49A4A] to-[#5B6B8A]" aria-hidden />
+        <ul className="space-y-1.5">
+          {choices.map((c) => {
+            const on = picked === c.value;
+            return (
+              <li key={String(c.value)} className="relative">
+                <span
+                  className={`absolute -left-[26px] top-1/2 h-4 w-4 -translate-y-1/2 rounded-full border-[2px] border-[#1D1D1D] ${on ? "bg-[#1D1D1D]" : "bg-[#FFFCF6]"}`}
+                  aria-hidden
+                />
+                <button
+                  type="button"
+                  onClick={() => onPick(c.value)}
+                  disabled={picked !== null && !on}
+                  className={`${btn} flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-[14px] ${on ? `!bg-[#E49A4A] ${s.click}` : ""}`}
+                >
+                  <span className="text-xl leading-none" aria-hidden>
+                    {c.emoji}
+                  </span>
+                  <span className="[word-break:keep-all]">{c.label}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    );
+  }
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      {choices.map((c) => {
+        const on = picked === c.value;
+        return (
+          <button
+            key={String(c.value)}
+            type="button"
+            onClick={() => onPick(c.value)}
+            disabled={picked !== null && !on}
+            aria-pressed={on}
+            className={`${btn} flex min-h-[104px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-[13.5px] leading-snug [word-break:keep-all] ${on ? `!bg-[#E49A4A] ${s.click}` : ""}`}
+          >
+            <span className="text-[30px] leading-none" aria-hidden>
+              {c.emoji}
+            </span>
+            <span>{c.label}</span>
+          </button>
+        );
+      })}
+    </div>
   );
 }

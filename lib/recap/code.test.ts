@@ -40,7 +40,24 @@ describe("영수증 공유 코드", () => {
     const s = share({ place: "기타" }, "a", ["g4", "g5", "pt1"]);
     expect(decodeRecap(encodeRecap(s))!.grudges.sort()).toEqual(["g4", "g5", "pt1"]);
   });
-  it("뽑힌 썰 8칸 어느 조합이든 왕복", () => {
+  it("2단 문답(본업·최애 포인트·인원·남은 10분)도 왕복", () => {
+    const s = { ...share(), persona: { role: "lead" as const, payoff: "set" as const, party: "three" as const, clutch: "radio" as const } };
+    expect(decodeRecap(encodeRecap(s))).toEqual(s);
+    const partial = { ...share(), persona: { role: "mood" as const } };
+    expect(decodeRecap(encodeRecap(partial))!.persona?.role).toBe("mood");
+  });
+  it("판 1 주소(오늘 먼저 공유된 것)도 그대로 읽는다", () => {
+    const d = decodeRecap("c3233241q0b0890ic0b8002t4x00zzzz7YOI7Lac7JmV")!;
+    expect(d.quiz.name).toBe("탈출왕");
+    expect(d.stats.place).toBe("성수");
+    expect(d.persona).toBeUndefined();
+    expect(decodeShare(quizCodeOf("c3233241q0b0890ic0b8002t4x00zzzz7YOI7Lac7JmV"))?.name).toBe("탈출왕");
+  });
+  it("공통 썰이 늘어도(c7~c10) 다른 썰과 비트가 겹치지 않는다", () => {
+    const s = share({}, "x", ["c7", "c8", "c9", "c10", "t1", "t2", "pt1", "g1"]);
+    expect(decodeRecap(encodeRecap(s))!.grudges.sort()).toEqual(["c10", "c7", "c8", "c9", "g1", "pt1", "t1", "t2"]);
+  });
+  it("뽑힌 썰 12칸 어느 조합이든 왕복", () => {
     for (let i = 0; i < 30; i++) {
       const ids = pickGrudges("brain-savor", "강남", () => (i * 37 % 100) / 100).map((g) => g.id);
       const s = { ...share({ place: "강남" }, "x", ids), quiz: { ...share().quiz, typeId: "brain-savor" as const } };
@@ -66,7 +83,7 @@ describe("영수증 공유 코드", () => {
     expect(decodeRecap(`${code}~!!`)).toBeNull();
     expect(decodeRecap(`${code}~a~b`)).toBeNull();
     const body = code.slice(7);
-    expect(decodeRecap(code.slice(0, 7) + "2" + body.slice(1))).toBeNull(); // 판 번호
+    expect(decodeRecap(code.slice(0, 7) + "9" + body.slice(1))).toBeNull(); // 판 번호
     expect(decodeRecap(code.slice(0, 9) + "00" + code.slice(11))).toBeNull(); // 방 0
   });
   it("서식지 목록: 8방향과 사이트의 모든 상권을 담고, 36×36 안", () => {

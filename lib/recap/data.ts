@@ -98,6 +98,10 @@ export const COMMON_GRUDGES: Grudge[] = [
   { id: "c4", button: "정답인데 안 열려서 다 의심", item: "자물쇠 불신", price: "-₩0" },
   { id: "c5", button: "예약 오픈 자정에 광클", item: "자정 광클 수당", price: "+손가락" },
   { id: "c6", button: "입장 5분 전 헐레벌떡 도착", item: "지각 직전 질주", price: "+심박수" },
+  { id: "c7", button: "힌트 무전 3연타", item: "무전 3연타", price: "자존심 -10" },
+  { id: "c8", button: "보드판에 낙서만 하다 나옴", item: "보드판 낙서 작품", price: "무료 서비스" },
+  { id: "c9", button: "직원 설명 하나도 기억 안 남", item: "오리엔테이션 증발", price: "-설명 전부" },
+  { id: "c10", button: "같은 자물쇠 세 명이 동시에 잡음", item: "자물쇠 쟁탈전", price: "+5분 지연" },
 ];
 
 // 끌리는 것(draw)별 칸. 매장 탓으로 읽히는 문구(“장치 고장” 단정 등)는 쓰지 않는다.
@@ -187,7 +191,8 @@ export function allGrudges(typeId: TypeId, place: string): Grudge[] {
   return [...COMMON_GRUDGES, ...DRAW_GRUDGES[draw], ...PLAY_GRUDGES[play], ...local];
 }
 
-// 버튼 자물쇠에 보여 줄 8칸: 공통 2 + 끌리는 것 3 + 푸는 방식 2 + 서식지 1 (매번 섞는다)
+// 버튼 자물쇠에 보여 줄 12칸: 공통 4 + 끌리는 것 4 + 푸는 방식 2 + 서식지 2 (매번 섞는다)
+// 고른 건 전부 영수증 품목으로 찍힌다(많이 고를수록 영수증이 길어진다).
 export function pickGrudges(typeId: TypeId, place: string, rand: () => number = Math.random): Grudge[] {
   const [draw, play] = typeId.split("-") as [Draw, Play];
   const shuffle = <T,>(xs: T[]) => {
@@ -200,10 +205,10 @@ export function pickGrudges(typeId: TypeId, place: string, rand: () => number = 
   };
   const local = place === ANYWHERE ? ANYWHERE_GRUDGES : PLACE_GRUDGES.map((g) => fill(g, place));
   return shuffle([
-    ...shuffle(COMMON_GRUDGES).slice(0, 2),
-    ...shuffle(DRAW_GRUDGES[draw]).slice(0, 3),
+    ...shuffle(COMMON_GRUDGES).slice(0, 4),
+    ...shuffle(DRAW_GRUDGES[draw]).slice(0, 4),
     ...shuffle(PLAY_GRUDGES[play]).slice(0, 2),
-    ...shuffle(local).slice(0, 1),
+    ...shuffle(local).slice(0, 2),
   ]);
 }
 

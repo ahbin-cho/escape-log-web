@@ -4,6 +4,7 @@ import type { Grudge, Paper } from "./data";
 import { countTier, tierLevel } from "./data";
 import { formatDuration, formatWon, type RecapStats } from "./estimate";
 import { SCARED_LABEL } from "./roast";
+import { STAT_KEYS, STAT_LABEL, type StatKey } from "./persona";
 
 // ─────────────────────────────────────────────────────────────
 // 영수증 이미지(1080×1920, 9:16). 인스타 스토리에 올리거나 사진첩에 저장한다.
@@ -29,6 +30,9 @@ export interface ReceiptInput {
   equivalents: string[];
   serial: string;
   issued?: string;
+  abilities?: Record<StatKey, number>;
+  tags?: string[];
+  partner?: { kind: string; title: string };
 }
 
 export interface ReceiptContent {
@@ -38,7 +42,10 @@ export interface ReceiptContent {
   combo: string;
   rows: [string, string][];
   scared: { level: number; label: string };
-  items: [string, string][]; // 겪은 썰(최대 4)
+  abilities: [string, number][]; // 능력치 [이름, 1~5]
+  tags: string;
+  partner: string;
+  items: [string, string][]; // 겪은 썰(고른 것 전부)
   total: [string, string];
   equiv: string;
   award: string;
@@ -59,8 +66,7 @@ export function receiptContent(r: ReceiptInput): ReceiptContent {
   if (stats.brand) rows.push([paper.brandLabel, stats.brandCount ? `${stats.brand} (${stats.brandCount}방)` : stats.brand]);
   if (stats.topGenre) rows.push(["최애 장르", stats.topGenre]);
   if (stats.successRate != null) rows.push(["성공률 · 노힌트", `${stats.successRate}% · ${stats.noHint ?? 0}번`]);
-  const extra = r.grudges.length > 4 ? ` 외 ${r.grudges.length - 4}개` : "";
-  const items = r.grudges.slice(0, 4).map((g, i, a): [string, string] => [i === a.length - 1 && extra ? `${g.item}${extra}` : g.item, g.price]);
+  const items = r.grudges.map((g): [string, string] => [g.item, g.price]);
   return {
     head: `${paper.kind} · ${SITE_NAME}`,
     title: paper.title,
@@ -68,6 +74,9 @@ export function receiptContent(r: ReceiptInput): ReceiptContent {
     combo: r.combo,
     rows,
     scared: { level: r.scared, label: SCARED_LABEL[r.scared] },
+    abilities: r.abilities ? STAT_KEYS.map((k): [string, number] => [STAT_LABEL[k], r.abilities![k]]) : [],
+    tags: (r.tags ?? []).join(" "),
+    partner: r.partner ? `💞 환상의 짝꿍 종이 · ${r.partner.kind}(${r.partner.title})` : "",
     items,
     total: [`${paper.totalLabel}(1인·추정)`, formatWon(stats.spend)],
     equiv: r.equivalents.length ? `≈ ${r.equivalents.join(" · ")}` : "",
@@ -164,7 +173,9 @@ function paint(c: CanvasRenderingContext2D, k: ReceiptContent, p: Paper, W: numb
   const guestH = 38;
   c.font = `700 46px ${TITLE}`;
   const comboLines = wrapWords((s) => c.measureText(s).width, k.combo, inner - 48, 2);
-  const boxH = 32 + guestH + comboLines.length * 58 + 22;
+  // 태그 줄은 마지막 칭호 줄 50px 아래, 상자 아래 여백 22px
+  const lastCombo = 32 + guestH + 46 + (comboLines.length - 1) * 58;
+  const boxH = k.tags ? lastCombo + 50 + 22 : 32 + guestH + comboLines.length * 58 + 22;
   if (draw) {
     c.save();
     c.fillStyle = `${p.accent}1A`;
@@ -178,6 +189,10 @@ function paint(c: CanvasRenderingContext2D, k: ReceiptContent, p: Paper, W: numb
   }
   text(k.guest, W / 2, y + 32 + 24, `700 25px ${BODY}`, p.ink, "center");
   comboLines.forEach((l, i) => text(l, W / 2, y + 32 + guestH + 46 + i * 58, `700 46px ${TITLE}`, p.accent, "center"));
+  if (k.tags) {
+    if (draw) fit(c, k.tags, BODY, 800, 28, 20, inner - 48);
+    text(k.tags, W / 2, y + lastCombo + 50, draw ? c.font : "", p.accent, "center");
+  }
   y += boxH + 34;
   dash();
 
@@ -206,6 +221,23 @@ function paint(c: CanvasRenderingContext2D, k: ReceiptContent, p: Paper, W: numb
     }
   }
   y += 56;
+
+  if (k.abilities.length) {
+    dash();
+    for (const [name, lv] of k.abilities) {
+      text(name, P, y + 18, `500 29px ${BODY}`, `${p.ink}BB`);
+      if (draw) {
+        for (let i = 0; i < 5; i++) {
+          c.fillStyle = p.accent;
+          c.globalAlpha = i < lv ? 1 : 0.2;
+          c.fillRect(W - P - (5 - i) * 34 + 4, y - 4, 26, 26);
+          c.globalAlpha = 1;
+        }
+      }
+      y += 44;
+    }
+    y += 10;
+  }
 
   if (k.items.length) {
     dash();
@@ -246,6 +278,11 @@ function paint(c: CanvasRenderingContext2D, k: ReceiptContent, p: Paper, W: numb
   const roastLines = wrapWords((s) => c.measureText(s).width, k.roast, inner, 3);
   roastLines.forEach((l, i) => text(l, W / 2, y + 30 + i * 54, `700 40px ${TITLE}`, p.ink, "center"));
   y += roastLines.length * 54 + 34;
+  if (k.partner) {
+    if (draw) fit(c, k.partner, BODY, 700, 27, 20, inner);
+    text(k.partner, W / 2, y + 6, draw ? c.font : "", p.ink, "center");
+    y += 44;
+  }
 
   // 바코드 + 도장
   const barY = y + 40;

@@ -4,6 +4,7 @@ import { allGrudges, comboTitle, paperFor, type Grudge, type Paper } from "./dat
 import { equivalents, type RecapStats } from "./estimate";
 import { award, roast, scaredLevel, SCARED_NICK } from "./roast";
 import { encodeRecap, type RecapShare } from "./code";
+import { partnerType, personaStats, personaTags, type Persona, type StatKey } from "./persona";
 
 // ─────────────────────────────────────────────────────────────
 // 공유 코드 하나 → 영수증에 찍을 모든 값. 내 화면(/recap)과 친구가 받은 화면(/recap/r/코드)이
@@ -25,6 +26,10 @@ export interface BuiltReceipt {
   combo: string;
   equivalents: string[];
   serial: string;
+  persona: Persona;
+  abilities: Record<StatKey, number>; // 능력치 1~5(추리력·추진력·장치력·팀플력·몰입력)
+  tags: string[]; // 성향 태그 3개
+  partner: { typeId: TypeId; kind: string; title: string }; // 환상의 짝꿍 종이
 }
 
 export function serialOf(text: string): string {
@@ -40,6 +45,9 @@ export function buildReceipt(share: RecapShare, emptyName = "나"): BuiltReceipt
   const type = QUIZ_TYPES[typeId];
   const stats = share.stats;
   const scared = scaredLevel(share.quiz.fear);
+  const persona = share.persona ?? {};
+  const abilities = personaStats(draw, play, persona);
+  const mate = partnerType(draw, play);
   const input = {
     draw,
     play,
@@ -50,6 +58,8 @@ export function buildReceipt(share: RecapShare, emptyName = "나"): BuiltReceipt
     grudges: share.grudges,
     place: stats.place,
     typeTitle: type.title,
+    persona,
+    stats: abilities,
   };
   const name = share.quiz.name && share.quiz.name !== "친구" ? share.quiz.name : emptyName;
   return {
@@ -68,6 +78,10 @@ export function buildReceipt(share: RecapShare, emptyName = "나"): BuiltReceipt
     combo: comboTitle({ place: stats.place, scaredNick: SCARED_NICK[scared], typeTitle: type.title }),
     equivalents: equivalents(stats),
     serial: serialOf(code.split("~")[0].slice(0, 32)),
+    persona,
+    abilities,
+    tags: personaTags(draw, play, scared, persona),
+    partner: { typeId: mate, kind: paperFor(mate).kind, title: QUIZ_TYPES[mate].title },
   };
 }
 

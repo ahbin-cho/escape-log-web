@@ -2,6 +2,7 @@ import { GENRES, type Genre } from "../store";
 import { decodeShare, encodeShare, type SharedResult } from "../quiz/share";
 import type { Draw, Play, TypeId } from "../quiz/slots";
 import { COMMON_GRUDGES, DRAW_GRUDGES, PLAY_GRUDGES, ANYWHERE, allGrudges } from "./data";
+import { CLUTCHES, PARTIES, PAYOFFS, ROLES, type Persona } from "./persona";
 import type { RecapStats } from "./estimate";
 
 // ─────────────────────────────────────────────────────────────
@@ -14,11 +15,14 @@ import type { RecapStats } from "./estimate";
 // 영수증 25자(전부 base36 소문자):
 //   판(1)=1 · 출처(1) r 기록/q 문답 · 방 수(2) · 지출 천원 단위(3) · 갇힌 분(3) · 서식지(2) · 최애 장르(1)
 //   · 썰 비트(6) · 단골 브랜드 방 수(2) · 성공률(2) · 노힌트(2)   (성공률·노힌트 "zz" = 없음)
+//   판 2(29자)는 끝에 2단 문답 4자: 본업·최애 포인트·인원·남은 10분(각 0 = 없음, 1~ = 목록 순서+1)
+//   판 1(25자) 주소도 계속 읽는다(2단 문답 없이).
 // 누구나 주소를 고칠 수 있으므로 읽을 때 전부 다시 검증하고, 깨지면 null.
 // 총평·칭호·쫄보도는 주소에 담지 않고 받는 쪽에서 다시 계산한다(같은 입력 = 같은 문장).
 // ─────────────────────────────────────────────────────────────
 
-const VERSION = "1";
+const VERSION = "2";
+const BODY_LEN: Record<string, number> = { "1": 25, "2": 29 };
 const NONE2 = 36 * 36 - 1; // "zz"
 
 // 서식지 목록. ★ 뒤에 추가만 하고 순서를 바꾸지 않는다(이미 공유한 주소가 깨진다).
@@ -44,14 +48,16 @@ export const RECAP_PLACES = [
   "서귀포",
 ] as const;
 
-// 썰 비트 자리: 묶음마다 자리를 넉넉히 잡아 두고(공통 8 · 끌림 8 · 방식 6 · 동네 4), 묶음 안에서는 배열 순서.
-const SLOT = { common: 0, draw: 8, play: 16, local: 22 } as const;
+// 썰 비트 자리: 묶음마다 자리를 잡아 두고(공통 0~7 · 끌림 8~15 · 방식 16~21 · 동네 22~25 · 공통 추가 26~29),
+// 묶음 안에서는 배열 순서. 자리는 고정이라 뒤에 추가만 한다.
+const SLOT = { common: 0, draw: 8, play: 16, local: 22, common2: 26 } as const;
 const LOCAL_IDS = ["g1", "g2", "g3", "g4", "g5"];
 const LOCAL_SLOT: Record<string, number> = { g1: 0, g2: 1, g3: 2, g4: 0, g5: 1 }; // 동네(g1~3)·전국구(g4~5)는 같이 안 나온다
 
 function grudgeBit(id: string, draw: Draw, play: Play): number | null {
   const c = COMMON_GRUDGES.findIndex((g) => g.id === id);
-  if (c >= 0) return SLOT.common + c;
+  if (c >= 0 && c < 8) return SLOT.common + c;
+  if (c >= 8 && c < 12) return SLOT.common2 + (c - 8);
   const d = DRAW_GRUDGES[draw].findIndex((g) => g.id === id);
   if (d >= 0) return SLOT.draw + d;
   const p = PLAY_GRUDGES[play].findIndex((g) => g.id === id);
@@ -78,7 +84,15 @@ export interface RecapShare {
   quiz: SharedResult; // 유형·장르·공포… + 별명(없으면 "친구")
   stats: RecapStats;
   grudges: string[]; // 고른 썰 id
+  persona?: Persona; // 2단 문답(판 1 주소에는 없음)
 }
+
+const enc = <T extends string>(list: readonly T[], v: T | undefined) => b36(v ? list.indexOf(v) + 1 : 0, 1);
+const dec = <T extends string>(list: readonly T[], ch: string): T | undefined | null => {
+  const i = n36(ch);
+  if (Number.isNaN(i) || i > list.length) return null; // 깨짐
+  return i ? list[i - 1] : undefined;
+};
 
 export function encodeRecap(r: RecapShare): string {
   const [draw, play] = r.quiz.typeId.split("-") as [Draw, Play];
@@ -105,24 +119,27 @@ export function encodeRecap(r: RecapShare): string {
     b36(s.brand ? s.brandCount : 0, 2),
     b36(s.successRate ?? NONE2, 2),
     b36(s.noHint ?? NONE2, 2),
+    enc(ROLES, r.persona?.role),
+    enc(PAYOFFS, r.persona?.payoff),
+    enc(PARTIES, r.persona?.party),
+    enc(CLUTCHES, r.persona?.clutch),
   ].join("");
   const brand = s.brand ? `~${toBase64Url(Array.from(s.brand.trim()).slice(0, 20).join(""))}` : "";
   return `${head}${body}${name}${brand}`;
 }
 
-const BODY_LEN = 25;
-
 export function decodeRecap(raw: string): RecapShare | null {
   try {
     const code = decodeURIComponent(raw);
     const [main, brandPart, ...more] = code.split("~");
-    if (more.length || !/^[0-9a-z]{32}[A-Za-z0-9_-]*$/.test(main)) return null;
+    const len = BODY_LEN[main[7]];
+    if (more.length || !len || !new RegExp(`^[0-9a-z]{${7 + len}}[A-Za-z0-9_-]*$`).test(main)) return null;
     const head = main.slice(0, 7);
-    const body = main.slice(7, 7 + BODY_LEN);
-    const name = main.slice(7 + BODY_LEN);
+    const body = main.slice(7, 7 + len);
+    const name = main.slice(7 + len);
     const quiz = decodeShare(head + name);
     if (!quiz) return null;
-    if (body[0] !== VERSION || !/^[rq]$/.test(body[1])) return null;
+    if (!/^[rq]$/.test(body[1])) return null;
     const [draw, play] = quiz.typeId.split("-") as [Draw, Play];
 
     const count = n36(body.slice(2, 4));
@@ -162,7 +179,16 @@ export function decodeRecap(raw: string): RecapShare | null {
       noHint: noHint === NONE2 ? null : noHint,
       topGenre: genreIdx ? (GENRES[genreIdx - 1] as Genre) : null,
     };
-    return { quiz, stats, grudges: ids };
+    let persona: Persona | undefined;
+    if (body[0] === "2") {
+      const role = dec(ROLES, body[25]);
+      const payoff = dec(PAYOFFS, body[26]);
+      const party = dec(PARTIES, body[27]);
+      const clutch = dec(CLUTCHES, body[28]);
+      if (role === null || payoff === null || party === null || clutch === null) return null;
+      if (role || payoff || party || clutch) persona = { role, payoff, party, clutch };
+    }
+    return { quiz, stats, grudges: ids, ...(persona ? { persona } : {}) };
   } catch {
     return null; // 깨진 퍼센트 인코딩·base64·UTF-8
   }
@@ -171,7 +197,7 @@ export function decodeRecap(raw: string): RecapShare | null {
 // 친구 궁합·팀 조합에 쓰는 진단 코드 = 앞 7자 + 별명
 export function quizCodeOf(recapCode: string): string {
   const main = decodeURIComponent(recapCode).split("~")[0];
-  return main.slice(0, 7) + main.slice(7 + BODY_LEN);
+  return main.slice(0, 7) + main.slice(7 + (BODY_LEN[main[7]] ?? 25));
 }
 
 export function recapPath(code: string): string {

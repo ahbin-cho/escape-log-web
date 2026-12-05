@@ -48,10 +48,23 @@ describe("영수증 이미지 내용", () => {
     expect(k.rows).toContainEqual(["단골 흉가", "키이스케이프 (6방)"]);
     expect(k.rows).toContainEqual(["성공률 · 노힌트", "80% · 3번"]);
   });
-  it("썰은 4개까지, 넘치면 '외 n개'", () => {
-    const g = allGrudges("thrill-analyze", "강남").slice(0, 6);
+  it("고른 썰은 전부 품목으로(많이 고를수록 길어진다)", () => {
+    const g = allGrudges("thrill-analyze", "강남").slice(0, 12);
     const k = receiptContent(input({ grudges: g }));
-    expect(k.items).toHaveLength(4);
-    expect(k.items[3][0]).toMatch(/외 2개$/);
+    expect(k.items).toHaveLength(12);
+    expect(k.items[0]).toEqual([g[0].item, g[0].price]);
+  });
+  it("능력치·태그·짝꿍 종이", () => {
+    const k = receiptContent(
+      input({
+        abilities: { deduce: 5, drive: 2, gadget: 3, team: 1, immerse: 4 },
+        tags: ["#선발대탱커", "#장치덕후", "#3인파티"],
+        partner: { kind: "세계 여행 탑승권", title: "세계관 여행자" },
+      })
+    );
+    expect(k.abilities[0]).toEqual(["추리력", 5]);
+    expect(k.tags).toBe("#선발대탱커 #장치덕후 #3인파티");
+    expect(k.partner).toContain("세계 여행 탑승권");
+    expect(receiptContent(input()).abilities).toEqual([]);
   });
 });

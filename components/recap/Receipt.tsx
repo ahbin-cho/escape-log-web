@@ -7,6 +7,7 @@ import type { Grudge, Paper } from "@/lib/recap/data";
 import { countTier, tierLevel } from "@/lib/recap/data";
 import { formatDuration, formatWon, type RecapStats } from "@/lib/recap/estimate";
 import { SCARED_LABEL } from "@/lib/recap/roast";
+import { STAT_KEYS, STAT_LABEL, type StatKey } from "@/lib/recap/persona";
 import { SITE_HOST, SITE_NAME } from "@/lib/site";
 
 // ─────────────────────────────────────────────────────────────
@@ -31,6 +32,9 @@ export interface ReceiptProps {
   equivalents: string[];
   serial: string; // 4자리
   animate?: boolean;
+  abilities?: Record<StatKey, number>; // 능력치 1~5
+  tags?: string[]; // 성향 태그 3개
+  partner?: { kind: string; title: string }; // 환상의 짝꿍 종이
 }
 
 export default function Receipt(p: ReceiptProps) {
@@ -48,6 +52,15 @@ export default function Receipt(p: ReceiptProps) {
         <p className="mt-0.5 font-display text-[19px] leading-snug [word-break:keep-all]" style={{ color: paper.accent }}>
           {p.combo}
         </p>
+        {p.tags && p.tags.length > 0 && (
+          <p className="mt-1.5 flex flex-wrap justify-center gap-1">
+            {p.tags.map((t) => (
+              <span key={t} className="rounded-full px-2 py-0.5 text-[11px] font-extrabold" style={{ background: `${paper.accent}22`, color: paper.accent }}>
+                {t}
+              </span>
+            ))}
+          </p>
+        )}
       </div>
       <Dash color={paper.ink} />
       <Row k={paper.countLabel} v={`${approx}${stats.count}방`} strong />
@@ -62,6 +75,14 @@ export default function Receipt(p: ReceiptProps) {
       <Row k="쫄보도" v={<Scared level={p.scared} color={paper.accent} />} />
       {stats.successRate != null && (
         <Row k="성공률 · 노힌트" v={`${stats.successRate}% · ${stats.noHint}번`} />
+      )}
+      {p.abilities && (
+        <>
+          <Dash color={paper.ink} />
+          {STAT_KEYS.map((k) => (
+            <Row key={k} k={STAT_LABEL[k]} v={<Dots level={p.abilities![k]} color={paper.accent} />} small />
+          ))}
+        </>
       )}
       {p.grudges.length > 0 && (
         <>
@@ -86,6 +107,11 @@ export default function Receipt(p: ReceiptProps) {
         🏆 탈출귀 시상식 · {p.award}
       </p>
       <p className="mt-2 text-center font-display text-[17px] leading-snug [word-break:keep-all]">“{p.roast}”</p>
+      {p.partner && (
+        <p className="mt-2 text-center text-[12px] [word-break:keep-all]">
+          💞 환상의 짝꿍 종이 · <b style={{ color: paper.accent }}>{p.partner.kind}</b> <span className="opacity-70">({p.partner.title})</span>
+        </p>
+      )}
       <div className="relative mt-4 flex items-end justify-between">
         <Barcode seed={p.serial} color={paper.ink} />
         <Stamp text={paper.stamp} color={paper.accent} animate={p.animate} />
@@ -220,6 +246,15 @@ function Scared({ level, color }: { level: number; color: string }) {
         <span className="opacity-25">{"●".repeat(5 - level)}</span>
       </span>
       <span>{SCARED_LABEL[level]}</span>
+    </span>
+  );
+}
+
+function Dots({ level, color }: { level: number; color: string }) {
+  return (
+    <span aria-label={`5점 중 ${level}점`} className="tracking-tight" style={{ color }}>
+      {"■".repeat(level)}
+      <span className="opacity-25">{"■".repeat(5 - level)}</span>
     </span>
   );
 }

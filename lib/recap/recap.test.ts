@@ -32,12 +32,12 @@ describe("recap data", () => {
     expect(new Set(TYPE_IDS.map((t) => paperFor(t).bg)).size).toBe(16);
     expect(new Set(TYPE_IDS.map((t) => paperFor(t).accent)).size).toBe(16);
   });
-  it("버튼 자물쇠 8칸: 공통 2 + 끌리는 것 3 + 푸는 방식 2 + 서식지 1, 겹치지 않는다", () => {
+  it("버튼 자물쇠 12칸: 공통 4 + 끌리는 것 4 + 푸는 방식 2 + 서식지 2, 겹치지 않는다", () => {
     const g = pickGrudges("brain-team", "홍대", () => 0.3);
-    expect(g).toHaveLength(8);
-    expect(new Set(g.map((x) => x.id)).size).toBe(8);
-    expect(g.filter((x) => COMMON_GRUDGES.some((c) => c.id === x.id))).toHaveLength(2);
-    expect(g.filter((x) => DRAW_GRUDGES.brain.some((c) => c.id === x.id))).toHaveLength(3);
+    expect(g).toHaveLength(12);
+    expect(new Set(g.map((x) => x.id)).size).toBe(12);
+    expect(g.filter((x) => COMMON_GRUDGES.some((c) => c.id === x.id))).toHaveLength(4);
+    expect(g.filter((x) => DRAW_GRUDGES.brain.some((c) => c.id === x.id))).toHaveLength(4);
     expect(g.filter((x) => PLAY_GRUDGES.team.some((c) => c.id === x.id))).toHaveLength(2);
     const local = g.find((x) => x.id.startsWith("g"))!;
     expect(local.button).toContain("홍대");
@@ -152,5 +152,53 @@ describe("recap persona", () => {
     expect(q.choices).toHaveLength(4);
     expect(new Set(q.choices.map((c) => c.value)).size).toBe(4);
     expect(pickQuestion(FEAR_QUESTIONS, () => 0.1).choices.map((c) => c.value)).toEqual([5, 4, 3, 2, 1]);
+  });
+});
+
+describe("recap persona 2단(능력치·태그·짝꿍)", () => {
+  it("능력치는 1~5, 답에 따라 달라진다", async () => {
+    const { personaStats, ROLES, PAYOFFS, PARTIES, CLUTCHES, STAT_KEYS } = await import("./persona");
+    const seen = new Set<string>();
+    for (const d of DRAWS)
+      for (const p of PLAYS)
+        for (const role of ROLES)
+          for (const payoff of PAYOFFS)
+            for (const party of PARTIES)
+              for (const clutch of CLUTCHES) {
+                const s = personaStats(d, p, { role, payoff, party, clutch });
+                for (const k of STAT_KEYS) expect(s[k]).toBeGreaterThanOrEqual(1), expect(s[k]).toBeLessThanOrEqual(5);
+                seen.add(STAT_KEYS.map((k) => s[k]).join(""));
+              }
+    expect(seen.size).toBeGreaterThan(200); // 사람마다 다른 능력치 모양
+    const a = personaStats("brain", "analyze", { payoff: "puzzle" });
+    expect(a.deduce).toBe(5);
+  });
+  it("태그 3개: 본업·최애 포인트·인원, 없으면 유형에서", async () => {
+    const { personaTags } = await import("./persona");
+    expect(personaTags("thrill", "rush", 1, { role: "lead", payoff: "set", party: "three" })).toEqual(["#선발대탱커", "#장치덕후", "#3인파티"]);
+    expect(personaTags("thrill", "rush", 5, { role: "lead" })[0]).toBe("#떨면서앞장");
+    expect(personaTags("story", "team", 3, {})).toHaveLength(3);
+  });
+  it("짝꿍 종이: 서로가 서로의 짝꿍, 자기 자신은 아님", async () => {
+    const { partnerType } = await import("./persona");
+    for (const d of DRAWS)
+      for (const p of PLAYS) {
+        const m = partnerType(d, p);
+        expect(m).not.toBe(`${d}-${p}`);
+        const [md, mp] = m.split("-") as [typeof d, typeof p];
+        expect(partnerType(md, mp)).toBe(`${d}-${p}`);
+      }
+  });
+  it("2단 답이 총평·칭호에 반영되고 자리표시자가 남지 않는다", async () => {
+    const { CLUTCHES, PAYOFFS, ROLES } = await import("./persona");
+    for (const clutch of CLUTCHES)
+      for (const payoff of PAYOFFS)
+        for (const role of ROLES) {
+          const i = { draw: "brain" as const, play: "team" as const, count: 12, spend: 300000, scared: 3, successRate: null, grudges: [], place: "홍대", typeTitle: "x", persona: { clutch, payoff, role } };
+          expect(roast(i)).not.toMatch(/\{|\}|undefined/);
+          expect(award({ ...i, brand: null, brandCount: 0 })).toMatch(/상$/);
+        }
+    const lines = new Set(CLUTCHES.map((clutch) => roast({ draw: "brain", play: "team", count: 12, spend: 300000, scared: 3, successRate: null, grudges: [], place: "홍대", typeTitle: "x", persona: { clutch } })));
+    expect(lines.size).toBeGreaterThanOrEqual(3);
   });
 });

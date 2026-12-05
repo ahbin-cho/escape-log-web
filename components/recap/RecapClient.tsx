@@ -16,7 +16,25 @@ import { MASCOT, QUIZ_TYPES, type Draw, type Play, type QuizValues, type TypeId 
 import { ANYWHERE, TYPE_IDS, otherPlaces, paperFor, pickGrudges, placeFacts, placeLine } from "@/lib/recap/data";
 import { catalogShare, statsFromAnswers, statsFromRecords, type RecapStats } from "@/lib/recap/estimate";
 import { valuesFromRecords } from "@/lib/recap/input";
-import { DRAW_QUESTIONS, DRAW_SAY, FEAR_QUESTIONS, FEAR_SAY, PLAY_QUESTIONS, PLAY_SAY, pickQuestion } from "@/lib/recap/persona";
+import {
+  CLUTCH_QUESTION,
+  CLUTCH_SAY,
+  DRAW_QUESTIONS,
+  DRAW_SAY,
+  FEAR_QUESTIONS,
+  FEAR_SAY,
+  PARTY_QUESTION,
+  PARTY_SAY,
+  PAYOFF_QUESTION,
+  PAYOFF_SAY,
+  PLAY_QUESTIONS,
+  PLAY_SAY,
+  ROLE_QUESTION,
+  ROLE_SAY,
+  pickQuestion,
+  type Party,
+  type Persona,
+} from "@/lib/recap/persona";
 import { trackAttributionEvent } from "@/lib/track";
 import { buildReceipt } from "@/lib/recap/build";
 import { decodeRecap, encodeRecap, quizCodeOf, recapPath, type RecapShare } from "@/lib/recap/code";
@@ -92,6 +110,7 @@ export default function RecapClient() {
   const [draw, setDraw] = useState<Draw | null>(null);
   const [play, setPlay] = useState<Play | null>(null);
   const [fear, setFear] = useState(3);
+  const [persona, setPersona] = useState<Persona>({}); // 2단 문답(본업·최애 포인트·인원·남은 10분)
   const [count, setCount] = useState(0);
   const [place, setPlace] = useState(ANYWHERE);
   const [picked, setPicked] = useState<string[]>([]);
@@ -151,9 +170,17 @@ export default function RecapClient() {
     })();
   }, []);
 
-  // 이번 판에 물어볼 질문(다시 뽑기마다 새로)
+  // 이번 판에 물어볼 질문(다시 뽑기마다 새로). 2단 질문은 보기 순서만 섞는다.
   const questions = useMemo(
-    () => ({ draw: pickQuestion(DRAW_QUESTIONS), play: pickQuestion(PLAY_QUESTIONS), fear: pickQuestion(FEAR_QUESTIONS) }),
+    () => ({
+      draw: pickQuestion(DRAW_QUESTIONS),
+      play: pickQuestion(PLAY_QUESTIONS),
+      fear: pickQuestion(FEAR_QUESTIONS),
+      payoff: pickQuestion([PAYOFF_QUESTION]),
+      role: pickQuestion([ROLE_QUESTION]),
+      clutch: pickQuestion([CLUTCH_QUESTION]),
+      party: pickQuestion([PARTY_QUESTION]),
+    }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [seed]
   );
@@ -196,6 +223,7 @@ export default function RecapClient() {
     setDraw(null);
     setPlay(null);
     setFear(3);
+    setPersona({});
     setPicked([]);
     setPlace(ANYWHERE);
     setPaperType(null);
@@ -312,8 +340,11 @@ export default function RecapClient() {
               no={stepNo}
               q={questions.draw}
               sayOf={(v) => DRAW_SAY[v]}
-              onPick={(v) => {
+              q2={questions.payoff}
+              sayOf2={(w) => PAYOFF_SAY[w]}
+              onPick={(v, w) => {
                 setDraw(v);
+                setPersona((p) => ({ ...p, payoff: w }));
                 next("draw");
               }}
             />
@@ -323,8 +354,11 @@ export default function RecapClient() {
               no={stepNo}
               q={questions.play}
               sayOf={(v) => PLAY_SAY[v]}
-              onPick={(v) => {
+              q2={questions.role}
+              sayOf2={(w) => ROLE_SAY[w]}
+              onPick={(v, w) => {
                 setPlay(v);
+                setPersona((p) => ({ ...p, role: w }));
                 next("play");
               }}
             />
@@ -334,8 +368,11 @@ export default function RecapClient() {
               no={stepNo}
               q={questions.fear}
               sayOf={(v) => FEAR_SAY[v]}
-              onPick={(v) => {
+              q2={questions.clutch}
+              sayOf2={(w) => CLUTCH_SAY[w]}
+              onPick={(v, w) => {
                 setFear(v);
+                setPersona((p) => ({ ...p, clutch: w }));
                 next("fear");
               }}
             />
@@ -345,8 +382,11 @@ export default function RecapClient() {
               no={stepNo}
               initial={recordStats?.count ?? 0}
               fromRecords={hasRecords}
-              onOpen={(n) => {
+              then={questions.party}
+              thenSay={(v) => PARTY_SAY[v as Party]}
+              onOpen={(n, extra) => {
                 setCount(n);
+                setPersona((p) => ({ ...p, party: extra as Party | undefined }));
                 next("dial");
               }}
             />
@@ -401,6 +441,7 @@ export default function RecapClient() {
     },
     stats,
     grudges: picked,
+    persona,
   };
   const mine = buildReceipt(myShare);
   // 개발용: 같은 숫자로 다른 종이 보기
@@ -464,7 +505,8 @@ export default function RecapClient() {
 function ShareLinkButton({ code, name }: { code: string; name: string }) {
   const [copied, setCopied] = useState(false);
   async function share() {
-    const url = `${SITE_URL}${recapPath(code)}`;
+    // 지금 열어 둔 사이트 기준(로컬에서 만든 링크가 아직 배포 안 된 실제 사이트로 가서 깨지지 않게)
+    const url = `${typeof window !== "undefined" ? window.location.origin : SITE_URL}${recapPath(code)}`;
     const text = `${name === "나" ? "내" : `${name}의`} 방탈출 영수증 🧾 너도 뽑아 봐`;
     trackAttributionEvent("recap_share");
     if (typeof navigator.share === "function") {
