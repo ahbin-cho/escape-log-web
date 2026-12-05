@@ -53,7 +53,7 @@ export default async function HomeBrands() {
             <li key={b.key}>
               <Link
                 href={`/cafe/${b.key}?from=home-brand`}
-                className="rough group block h-full rounded-2xl border-2 border-edge bg-panel p-3 transition hover:border-candy active:scale-[0.98]"
+                className="group block h-full rounded-2xl bg-panel p-3 transition hover:bg-candy/10 active:scale-[0.98]"
               >
                 <span className="relative block h-[92px]" aria-hidden>
                   {shown.map((t, i) => (
