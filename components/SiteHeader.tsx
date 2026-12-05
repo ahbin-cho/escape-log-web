@@ -16,7 +16,12 @@ const navLink =
 // 클릭해서 둘러볼 곳 위주(운영자 요청 2026-12-05).
 // hot: 주황 테두리로 눈에 띄게(기간 한정 놀거리). 내릴 땐 이 줄만 지운다.
 // short: 데스크톱 헤더용 짧은 글자(넘치면 "로그인"이 둘째 줄로 내려간다).
-const EXPLORE: { href: string; label: string; short?: string; hot?: boolean }[] = [
+const EXPLORE: {
+  href: string;
+  label: string;
+  short?: string;
+  hot?: boolean;
+}[] = [
   { href: "/best", label: "조건·취향" },
   { href: "/cafe", label: "브랜드" },
   { href: "/region", label: "지역" },
@@ -81,12 +86,15 @@ export default function SiteHeader() {
             <Link
               key={m.href}
               href={m.href}
-              className={`${navLink} hidden whitespace-nowrap md:inline-block ${m.hot ? "!text-candy" : ""}`}
+              className={`${navLink} hidden whitespace-nowrap md:inline-block ${m.hot ? "rough" : ""}`}
             >
               {m.short ?? m.label}
             </Link>
           ))}
-          <Link href="/new" className={`${navBase} mx-1 bg-candy text-white shadow-cute`}>
+          <Link
+            href="/new"
+            className={`${navBase} mx-1 bg-candy text-white shadow-cute`}
+          >
             기록 추가
           </Link>
           {isAdmin && (
