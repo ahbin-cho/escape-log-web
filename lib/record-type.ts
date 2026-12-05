@@ -29,7 +29,7 @@ export interface RecordType {
   evidence: string[]; // 왜 이 유형인지(기록에서 나온 사실)
 }
 
-const minutesLeft = (s: string) => {
+export const minutesLeft = (s: string): number | null => {
   const m = s.match(/(\d+)\s*분/) ?? s.match(/^\s*(\d+)\s*[:：]/) ?? s.match(/^\s*(\d+)\s*$/);
   return m ? Number(m[1]) : null;
 };

@@ -10,7 +10,7 @@ import {
 // 예약 버튼 클릭 집계. 제휴 제안 때 "예약 페이지로 N명 보냄" 근거로 쓴다.
 // 실패해도 사용자 동작(예약 페이지 이동)을 막지 않도록 조용히 무시.
 // 취향 찾기를 한 사람이면 유형 ID도 함께 남긴다(매장 리포트의 손님 유형 분포).
-export type ReserveSource = "theme" | "card" | "recommend" | "home";
+export type ReserveSource = "theme" | "card" | "recommend" | "home" | "recap";
 
 export function trackReserveClick(click: {
   themeId?: string;

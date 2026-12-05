@@ -1,0 +1,120 @@
+import type { Draw, Play } from "../quiz/slots";
+import { formatWon } from "./estimate";
+
+// ─────────────────────────────────────────────────────────────
+// 팩폭 한 줄 총평 + 칭호. AI 없이 규칙 표로 고른다.
+// 맞는 규칙(+ 유형 한 줄)을 모두 모은 뒤 입력으로 만든 해시로 하나를 고른다.
+// 같은 입력이면 늘 같은 문장(공유 주소로 다시 그려도 같게), 사람마다는 다양하게.
+// 말투는 탈출귀 반말. 비하·외모·매장 탓 문구는 쓰지 않는다.
+// ─────────────────────────────────────────────────────────────
+
+export interface RoastInput {
+  draw: Draw;
+  play: Play;
+  count: number;
+  spend: number;
+  scared: number; // 쫄보도 1~5 (5 = 극쫄)
+  successRate: number | null;
+  grudges: string[]; // 고른 썰 id
+  place: string;
+  typeTitle: string;
+}
+
+type Rule = { when: (i: RoastInput) => boolean; line: (i: RoastInput) => string };
+
+const has = (i: RoastInput, id: string) => i.grudges.includes(id);
+
+const RULES: Rule[] = [
+  { when: (i) => i.count >= 500, line: (i) => `${i.count}방. 이건 영수증이 아니라 연대기야.` },
+  { when: (i) => i.count >= 300, line: (i) => `${i.count}방이면 매장보다 네가 테마를 더 많이 알걸.` },
+  { when: (i) => i.count >= 200, line: (i) => `${i.count}방. 집보다 방탈출 매장이 더 익숙하지?` },
+  { when: (i) => i.count >= 100 && i.scared >= 4, line: (i) => `무섭다면서 ${i.count}방. 그 비명, 이제 아무도 안 믿어.` },
+  { when: (i) => i.count >= 100, line: (i) => `세 자릿수 ${i.count}방. 다음 목표는 이제 ‘안 해본 방 찾기’야.` },
+  { when: (i) => i.count >= 51, line: (i) => `${i.count}방… 이쯤 되면 방탈출이 취미가 아니라 거주지야.` },
+  { when: (i) => i.count >= 21 && i.scared >= 4, line: (i) => `무섭다면서 ${i.count}방. 그 비명, 다 연기였지?` },
+  { when: (i) => has(i, "c1") && (i.successRate ?? 0) >= 70, line: () => "다 이겨 놓고 1분이 모자랐던 그날, 아직도 꿈에 나오지?" },
+  { when: (i) => has(i, "c1"), line: () => "그날의 1분은 너무 짧았다. 다음엔 30초 빨리 들어가자." },
+  { when: (i) => has(i, "t1") && has(i, "t2"), line: () => "입구에서 비명, 안에서 눈맞춤. 배우들 너 때문에 신났다." },
+  { when: (i) => has(i, "t2") && i.scared >= 4, line: () => "배우랑 눈 마주친 순간, 영혼은 이미 탈출했지." },
+  { when: (i) => has(i, "t3"), line: () => "팀원을 방패로 쓴 건 비밀로 해 줄게. 영수증엔 찍혔지만." },
+  { when: (i) => has(i, "b1"), line: () => "노힌트 자존심, 또 1분이랑 바꿨다." },
+  { when: (i) => has(i, "c2") && i.play === "analyze", line: () => "명탐정도 방향 자물쇠 앞에선 인간이야." },
+  { when: (i) => has(i, "c2"), line: () => "번호는 맞았어. 돌린 방향이 틀렸을 뿐." },
+  { when: (i) => has(i, "c4"), line: () => "자물쇠는 죄가 없었다. 대부분은." },
+  { when: (i) => has(i, "s1") && has(i, "s3"), line: () => "울고, 토론하고, 또 울고. 너한텐 방탈출이 영화제야." },
+  { when: (i) => has(i, "s1"), line: () => "엔딩에서 운 사람, 티슈값은 우리가 못 내 줘." },
+  { when: (i) => has(i, "e3"), line: () => "지도는 완벽했어. 탈출만 못 했을 뿐." },
+  { when: (i) => has(i, "e1"), line: () => "숨은 방 찾았을 때 그 함성, 옆 방까지 들렸대." },
+  { when: (i) => has(i, "pr2"), line: () => "되는 번호 나올 때까지 돌리는 것도 실력이야. 아마도." },
+  { when: (i) => has(i, "pa3"), line: () => "힌트폰을 노려보기만 한 그 의지, 고집 하나는 인정." },
+  { when: (i) => has(i, "pv4"), line: () => "방은 60분, 후기는 800자. 너한텐 그게 정산이야." },
+  { when: (i) => has(i, "pt3"), line: () => "방은 끝났는데 단톡방은 아직 탈출 못 했지?" },
+  { when: (i) => has(i, "g4"), line: () => "방탈출 하나 보고 KTX 타는 사람, 그게 진짜 원정대야." },
+  { when: (i) => has(i, "c5"), line: () => "자정 광클로 잡은 방이라 더 맛있었지?" },
+  { when: (i) => i.spend >= 500000, line: (i) => `${formatWon(i.spend)}이면 방 하나 차릴 뻔. 근데 또 갈 거잖아.` },
+  { when: (i) => i.count <= 5, line: (i) => `아직은 맛보기. ${i.place === "기타" ? "근처" : i.place}에 아직 네가 모르는 명작이 쌓여 있어.` },
+  { when: (i) => i.scared >= 5, line: () => "극쫄인데 결국 들어갔잖아. 그게 진짜 용기야." },
+  { when: (i) => i.scared <= 1, line: () => "귀신이 너 보고 놀랐대. 다음엔 좀 놀라 줘." },
+  { when: () => true, line: (i) => `${i.typeTitle}, 이 정도면 꽤 성실한 탈출러야.` },
+];
+
+// 유형마다 한 줄(누구에게나 후보로 들어간다)
+const TYPE_LINES: Record<`${Draw}-${Play}`, string> = {
+  "thrill-rush": "문 열리자마자 뛰어든 그 발, 귀신도 비켜 갔다.",
+  "thrill-analyze": "귀신 앞에서 단서부터 줍는 사람, 너밖에 없어.",
+  "thrill-savor": "소름 돋는 장면 모으는 취미, 컬렉션 꽤 찼다.",
+  "thrill-team": "혼자선 못 가도 같이면 어디든. 합창단 해체는 이번에도 실패.",
+  "brain-rush": "번호는 머리보다 손이 먼저 알지. 이번에도 폭격 성공.",
+  "brain-analyze": "힌트 없이 버틴 시간들, 자존심은 지켰다.",
+  "brain-savor": "문 열리는 소리에 감탄하는 사람. 장치들이 너 좋아해.",
+  "brain-team": "누가 뭘 풀지 정해 준 덕에 다들 살아 나왔다.",
+  "story-rush": "다음 장면이 궁금해서 못 참는 그 마음, 결말은 늘 빨리 왔지.",
+  "story-analyze": "떡밥 다 주워서 마지막에 맞추는 맛, 이번에도 회수 완료.",
+  "story-savor": "방에 들어가면 주인공. 엔딩에서 제일 오래 서 있었지?",
+  "story-team": "끝나고 수다가 본편. 이번에도 뒤풀이가 더 길었다.",
+  "explore-rush": "열 수 있는 건 다 열어 봤지? 문들이 너 무서워해.",
+  "explore-analyze": "머릿속 지도에 다녀온 방들이 다 그려져 있겠다.",
+  "explore-savor": "탈출보다 구경. 이번에도 다른 세계 여행 잘 다녀왔어.",
+  "explore-team": "스케일 큰 방엔 사람부터 모았지. 원정대 출석률 최고.",
+};
+
+function hash(text: string): number {
+  let h = 2166136261;
+  for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return h;
+}
+
+export function roast(i: RoastInput): string {
+  const matched = RULES.slice(0, -1).filter((r) => r.when(i)).map((r) => r.line(i));
+  const mine = TYPE_LINES[`${i.draw}-${i.play}`];
+  const pool = [...matched, mine, mine]; // 유형 한 줄은 두 배로(사람마다 다르게)
+  const key = `${i.draw}${i.play}${i.count}${i.scared}${[...i.grudges].sort().join("")}${i.place}`;
+  return pool[hash(key) % pool.length];
+}
+
+// 칭호: "탈출귀 시상식 · ○○상". 사실(숫자·고른 썰·단골집)에서만 만든다.
+export function award(i: RoastInput & { brand: string | null; brandCount: number }): string {
+  if (i.brand && i.brandCount >= 5) return `${i.brand} 개근상`;
+  if (i.count >= 300) return "전설상";
+  if (i.count >= 100) return "백방 클럽상";
+  if (i.count >= 51) return "개근상";
+  if (has(i, "c1")) return "1분 아쉬움상";
+  if (has(i, "c2")) return "역주행상";
+  if (has(i, "t1")) return "선비명상";
+  if (has(i, "s1")) return "눈물샘상";
+  if (has(i, "b2") || has(i, "e2")) return "호기심상";
+  if (has(i, "g4") || has(i, "g5")) return "원정상";
+  if (has(i, "pt3") || has(i, "pt4")) return "분위기 메이커상";
+  if (has(i, "c5")) return "광클상";
+  if (i.scared >= 5) return "용기상";
+  if (i.scared <= 1) return "강철심장상";
+  return ({ rush: "스피드상", analyze: "노힌트 정신상", savor: "감상평상", team: "팀워크상" } as const)[i.play];
+}
+
+// 쫄보도(1~5, 5=극쫄) ← 진단 공포 내성(1~5, 5=찐 탱)
+export function scaredLevel(fear: number): number {
+  return Math.min(5, Math.max(1, 6 - Math.round(fear)));
+}
+
+export const SCARED_NICK = ["", "극탱", "탱커", "반반", "쫄보", "극쫄"] as const;
+export const SCARED_LABEL = ["", "찐 탱", "탱 기질", "반반", "약간 쫄", "쫄보"] as const;

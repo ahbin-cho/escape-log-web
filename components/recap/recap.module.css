@@ -1,0 +1,136 @@
+/* 연말결산 영수증(/recap) 전용 움직임. 움직임 줄이기 설정이면 전부 끈다. */
+
+.shackle {
+  transition: transform 260ms cubic-bezier(0.3, 1.6, 0.6, 1);
+  transform-origin: 75% 100%;
+}
+.shackleOpen {
+  transform: translateY(-14px) rotate(-18deg);
+}
+
+.click {
+  animation: click 220ms ease-out;
+}
+@keyframes click {
+  0% { transform: scale(1); }
+  40% { transform: scale(0.94); }
+  100% { transform: scale(1); }
+}
+
+.shake {
+  animation: shake 320ms ease-in-out;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.digit {
+  transition: transform 140ms ease-out;
+}
+
+.print {
+  animation: print 1300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes print {
+  0% { transform: translateY(-100%); clip-path: inset(0 0 100% 0); }
+  100% { transform: translateY(0); clip-path: inset(0 0 0 0); }
+}
+
+.stamp {
+  animation: stamp 420ms 1250ms cubic-bezier(0.2, 1.8, 0.4, 1) both;
+}
+@keyframes stamp {
+  0% { transform: scale(2.2) rotate(-14deg); opacity: 0; }
+  100% { transform: scale(1) rotate(-14deg); opacity: 0.9; }
+}
+
+.fadeUp {
+  animation: fadeUp 360ms ease-out both;
+}
+@keyframes fadeUp {
+  0% { transform: translateY(10px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+/* 영화 티켓 가장자리 구멍 */
+.perforated {
+  -webkit-mask: radial-gradient(circle 7px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 7px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 7px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 7px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+}
+
+/* 영수증 아래 톱니 */
+.zigzag {
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  padding-bottom: 14px;
+}
+
+/* 조서 줄무늬 */
+.ruled {
+  background-image: repeating-linear-gradient(to bottom, transparent 0 27px, rgba(46, 74, 102, 0.12) 27px 28px);
+}
+
+
+/* ── 자물쇠 무대: 불 꺼진 방 + 위에서 떨어지는 조명 ── */
+.stage {
+  background-color: #151312;
+  background-image:
+    radial-gradient(ellipse 75% 50% at 50% -5%, var(--glow, rgba(228, 154, 74, 0.4)), transparent 70%),
+    radial-gradient(ellipse 120% 60% at 50% 110%, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0) 70%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 64px);
+}
+
+.doorIn {
+  animation: doorIn 420ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+@keyframes doorIn {
+  0% { transform: translateY(26px) scale(0.97); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.swing {
+  transform-origin: 50% 0;
+  animation: swing 2.6s ease-in-out infinite;
+}
+@keyframes swing {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+.drop {
+  transform-origin: 50% 0;
+  animation: drop 520ms cubic-bezier(0.5, 0, 0.8, 0.4) both;
+}
+@keyframes drop {
+  0% { transform: rotate(0); }
+  30% { transform: rotate(14deg); }
+  100% { transform: translateY(70px) rotate(26deg); opacity: 0; }
+}
+
+.flash {
+  animation: flash 600ms ease-out both;
+}
+@keyframes flash {
+  0% { opacity: 0; transform: scale(0.6); }
+  30% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0; transform: scale(1.4); }
+}
+
+.sheet {
+  animation: sheet 260ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes sheet {
+  0% { transform: translateY(100%); }
+  100% { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shackle, .click, .shake, .digit, .print, .stamp, .fadeUp, .doorIn, .swing, .drop, .flash, .sheet {
+    animation: none !important;
+    transition: none !important;
+  }
+  .stamp { opacity: 0.9; transform: rotate(-14deg); }
+}

@@ -2,7 +2,7 @@
 
 import { trackReserveClick, type ReserveSource } from "@/lib/track";
 
-const SOURCES: ReserveSource[] = ["theme", "card", "recommend", "home"];
+const SOURCES: ReserveSource[] = ["theme", "card", "recommend", "home", "recap"];
 
 // 카드 → 테마 상세(?from=home 등) → 예약 으로 이어질 때, 집계에는 처음 눌렀던 곳을 남긴다.
 // 매장 리포트의 "취향 맞춤 추천을 보고 이동" 같은 숫자가 상세 페이지로 뭉개지지 않게.

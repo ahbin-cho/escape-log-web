@@ -137,6 +137,12 @@ export default function QuizClient() {
     saveLastVariants(asked.map((x) => x.id));
     trackQuizCompletion(typeId);
 
+    // 연말결산 영수증(/recap)에서 넘어왔으면 결과 대신 영수증으로 돌아간다(허용 목록만).
+    if (new URLSearchParams(window.location.search).get("next") === "recap") {
+      window.location.replace("/recap");
+      return;
+    }
+
     setResult({ typeId, values, catalog, played });
     setPhase("result");
   }

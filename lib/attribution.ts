@@ -21,6 +21,8 @@ export const EVENTS = [
   "record_saved",
   "signup",
   "reserve_click",
+  "recap_done",
+  "recap_share",
 ] as const;
 export type AttributionEvent = (typeof EVENTS)[number];
 
