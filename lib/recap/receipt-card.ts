@@ -28,7 +28,7 @@ export interface ReceiptInput {
   award: string;
   equivalents: string[];
   serial: string;
-  issued: string;
+  issued?: string;
 }
 
 export interface ReceiptContent {
@@ -74,7 +74,7 @@ export function receiptContent(r: ReceiptInput): ReceiptContent {
     award: `🏆 탈출귀 시상식 · ${r.award}`,
     roast: `“${r.roast}”`,
     stamp: paper.stamp,
-    foot: `발행 ${r.issued} · No.${r.serial}`,
+    foot: `${r.issued ? `발행 ${r.issued} · ` : ""}No.${r.serial}`,
     note: "재미로 뽑는 영수증 · 금액·시간은 추정치",
   };
 }

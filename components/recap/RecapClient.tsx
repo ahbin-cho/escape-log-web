@@ -12,12 +12,17 @@ import {
 } from "@/lib/store";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { MASCOT, QUIZ_TYPES, type Draw, type Play, type QuizValues, type TypeId } from "@/lib/quiz";
-import { ANYWHERE, TYPE_IDS, allGrudges, comboTitle, otherPlaces, paperFor, pickGrudges, placeFacts, placeLine } from "@/lib/recap/data";
-import { catalogShare, equivalents, statsFromAnswers, statsFromRecords, type RecapStats } from "@/lib/recap/estimate";
-import { award, roast, scaredLevel, SCARED_NICK } from "@/lib/recap/roast";
+import { ANYWHERE, TYPE_IDS, otherPlaces, paperFor, pickGrudges, placeFacts, placeLine } from "@/lib/recap/data";
+import { catalogShare, statsFromAnswers, statsFromRecords, type RecapStats } from "@/lib/recap/estimate";
 import { valuesFromRecords } from "@/lib/recap/input";
 import { DRAW_QUESTIONS, DRAW_SAY, FEAR_QUESTIONS, FEAR_SAY, PLAY_QUESTIONS, PLAY_SAY, pickQuestion } from "@/lib/recap/persona";
 import { trackAttributionEvent } from "@/lib/track";
+import { buildReceipt } from "@/lib/recap/build";
+import { decodeRecap, encodeRecap, quizCodeOf, recapPath, type RecapShare } from "@/lib/recap/code";
+import { SITE_URL } from "@/lib/site";
+import type { MateTaste } from "@/lib/match";
+import Link from "next/link";
+import FriendCompat from "@/components/quiz/FriendCompat";
 import { makeReceiptCard, type ReceiptInput } from "@/lib/recap/receipt-card";
 import { shareOrDownload } from "@/lib/share-file";
 import Loader from "@/components/Loader";
@@ -49,11 +54,6 @@ function issuedAt(d: Date): string {
   return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-function serialOf(text: string): string {
-  let h = 7;
-  for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) % 9973;
-  return String(1000 + (h % 9000));
-}
 
 // 추천에 쓸 나머지 취향 값: 저장된 진단 → 기록 → 기본값. 끌림·방식·공포는 문답으로 덮어쓴다.
 function baseValues(): QuizValues {
@@ -84,6 +84,7 @@ export default function RecapClient() {
     quizType: null,
   });
   const [skipPersona, setSkipPersona] = useState(false); // 개발용 ?sample=
+  const [friend, setFriend] = useState<RecapShare | null>(null); // 친구 영수증 링크(?from=)로 왔을 때
   const [seed, setSeed] = useState(0); // 다시 뽑기마다 질문·썰을 새로 고른다
 
   const [step, setStep] = useState<Step>("draw");
@@ -120,6 +121,9 @@ export default function RecapClient() {
         const fromRecs = valuesFromRecords(records);
         if (fromRecs) setBase({ values: fromRecs.values, known: true, quizType: null });
       }
+
+      const from = new URLSearchParams(window.location.search).get("from");
+      if (from) setFriend(decodeRecap(from));
 
       // 개발용: ?sample=thrill-team 이면 페르소나 문답을 건너뛴다
       const sample = IS_DEV ? new URLSearchParams(window.location.search).get("sample") : null;
@@ -253,6 +257,11 @@ export default function RecapClient() {
               </span>
             ))}
           </div>
+          {friend && (
+            <p className="mt-4 rounded-2xl bg-[#E49A4A]/20 px-3 py-2.5 text-[13px] font-bold text-white/90 [word-break:keep-all]">
+              🧾 {friend.quiz.name === "친구" ? "친구" : friend.quiz.name}가 보낸 영수증 받았지? 너도 뽑으면 둘 궁합 바로 보여 줄게.
+            </p>
+          )}
           {(hasRecords || base.quizType) && (
             <div className="mt-5 flex items-center gap-2 rounded-2xl bg-white/10 px-3 py-2.5 text-left">
               <Image src={MASCOT.image} alt="" width={36} height={36} className="h-9 w-9 shrink-0 object-contain" />
@@ -363,89 +372,63 @@ export default function RecapClient() {
   }
 
   // ── 영수증 ──
-  if (!stats || !values || !typeId || !draw || !play) return null;
-  const type = QUIZ_TYPES[typeId];
-  const scared = scaredLevel(fear);
-  const input = {
-    draw,
-    play,
-    count: stats.count,
-    spend: stats.spend,
-    scared,
-    successRate: stats.successRate,
-    grudges: picked,
-    place: stats.place,
-    typeTitle: type.title,
-  };
-  const shownType = paperType ?? typeId;
-  const paper = paperFor(shownType);
-  // 영수증 품목 순서는 고른 순서가 아니라 정해 둔 순서(공유 주소로 다시 그려도 같게)
-  const grudges = allGrudges(typeId, stats.place).filter((g) => picked.includes(g.id));
-  const combo = comboTitle({ place: stats.place, scaredNick: SCARED_NICK[scared], typeTitle: QUIZ_TYPES[shownType].title });
-  const share = catalogShare(stats.count, catalog.length);
-  const cardInput: ReceiptInput = {
-    paper,
-    name: name || "나",
-    typeTitle: QUIZ_TYPES[shownType].title,
-    combo,
+  if (!stats || !values || !typeId) return null;
+  const myShare: RecapShare = {
+    quiz: {
+      name: name || "친구",
+      typeId,
+      genre: values.genre,
+      fear,
+      difficulty: values.difficulty,
+      hint: values.hint,
+      players: values.players,
+      time: values.time,
+    },
     stats,
-    scared,
-    grudges,
-    roast: roast(input),
-    award: award({ ...input, brand: stats.brand, brandCount: stats.brandCount }),
-    equivalents: equivalents(stats),
-    serial: serialOf(`${typeId}${fear}${stats.count}${picked.join("")}${name}`),
-    issued,
+    grudges: picked,
   };
+  const mine = buildReceipt(myShare);
+  // 개발용: 같은 숫자로 다른 종이 보기
+  const shown = paperType ? buildReceipt({ ...myShare, quiz: { ...myShare.quiz, typeId: paperType } }) : mine;
+  const pct = catalogShare(stats.count, catalog.length);
+  const extra = { placeNote: lineOf(stats.place), countNote: pct ? `등록 테마 ${catalog.length}개의 ${pct}%만큼` : null };
 
   return (
     <div className="space-y-10">
       <div>
         <p className={`mb-3 text-center text-[12px] font-extrabold tracking-[0.2em] text-cream/55 ${s.fadeUp}`}>
-          딸깍! 다 열었다 · 너는 <span style={{ color: paper.accent }}>{paper.kind}</span>
+          딸깍! 다 열었다 · 너는 <span style={{ color: shown.paper.accent }}>{shown.paper.kind}</span>
         </p>
         <div className="mx-auto h-3 max-w-[380px] rounded-full bg-[#1D1D1D]" aria-hidden />
         <div className="-mt-1.5 overflow-hidden px-2 pb-2 pt-1.5">
-          <Receipt
-            key={paper.typeId}
-            animate
-            paper={paper}
-            issued={issued}
-            name={name || "나"}
-            typeTitle={QUIZ_TYPES[shownType].title}
-            stats={stats}
-            scared={scared}
-            grudges={grudges}
-            roast={roast(input)}
-            award={award({ ...input, brand: stats.brand, brandCount: stats.brandCount })}
-            combo={combo}
-            placeNote={lineOf(stats.place)}
-            countNote={share ? `등록 테마 ${catalog.length}개의 ${share}%만큼` : null}
-            equivalents={equivalents(stats)}
-            serial={serialOf(`${typeId}${fear}${stats.count}${picked.join("")}${name}`)}
-          />
+          <Receipt key={shown.paper.typeId} animate {...shown} {...extra} issued={issued} />
         </div>
       </div>
 
-      <div className={`mx-auto flex max-w-[360px] gap-2 ${s.fadeUp}`} style={{ animationDelay: "1.6s" }}>
-        <SaveImageButton input={cardInput} />
-        <button
-          type="button"
-          onClick={restart}
-          className="rough flex-1 rounded-xl border-[2px] border-[#1D1D1D] bg-panel py-3 text-sm font-extrabold shadow-[3px_3px_0_0_#1D1D1D]"
-        >
+      <div className={`mx-auto max-w-[360px] space-y-2 ${s.fadeUp}`} style={{ animationDelay: "1.6s" }}>
+        <div className="flex gap-2">
+          <SaveImageButton input={{ ...shown, issued }} />
+          <ShareLinkButton code={mine.code} name={mine.name} />
+        </div>
+        <button type="button" onClick={restart} className="w-full py-2 text-[13px] font-bold text-cream/60 underline underline-offset-2">
           다시 뽑기
         </button>
       </div>
+
+      {friend && <FriendBox friend={friend} me={{ name: "나", genre: values.genre, fear, diff: values.difficulty }} myCode={mine.code} />}
 
       {IS_DEV && (
         <div className="mx-auto max-w-[360px] rounded-xl border border-dashed border-line p-3 text-center text-[11px] leading-6 text-cream/70">
           개발용 · 다른 종이 보기:{" "}
           {TYPE_IDS.map((t) => (
-            <button key={t} type="button" onClick={() => setPaperType(t)} className={`mx-1 underline ${t === shownType ? "font-extrabold text-cream" : ""}`}>
+            <button key={t} type="button" onClick={() => setPaperType(t)} className={`mx-1 underline ${t === shown.typeId ? "font-extrabold text-cream" : ""}`}>
               {paperFor(t).kind}
             </button>
           ))}
+          <br />
+          <a href={recapPath(mine.code)} className="underline">
+            공유 주소로 열어 보기
+          </a>
         </div>
       )}
 
@@ -455,12 +438,69 @@ export default function RecapClient() {
         played={allRecords.map((r) => r.themeName)}
         place={stats.place}
         brand={stats.brand}
-        nick={SCARED_NICK[scared]}
-        typeTitle={type.title}
+        nick={mine.scaredNick}
+        typeTitle={mine.typeTitle}
       />
     </div>
   );
 }
+
+// 링크 공유: 휴대폰은 공유 창, 아니면 주소 복사
+function ShareLinkButton({ code, name }: { code: string; name: string }) {
+  const [copied, setCopied] = useState(false);
+  async function share() {
+    const url = `${SITE_URL}${recapPath(code)}`;
+    const text = `${name === "나" ? "내" : `${name}의`} 방탈출 영수증 🧾 너도 뽑아 봐`;
+    trackAttributionEvent("recap_share");
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: "방탈출 영수증 뽑기", text, url });
+        return;
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      window.prompt("주소를 복사해 주세요", url);
+    }
+  }
+  return (
+    <button
+      type="button"
+      onClick={share}
+      className="rough flex-1 rounded-xl border-[2px] border-[#1D1D1D] bg-panel py-3 text-sm font-extrabold shadow-[3px_3px_0_0_#1D1D1D]"
+    >
+      {copied ? "주소 복사했어요" : "🔗 링크 공유"}
+    </button>
+  );
+}
+
+// 친구 영수증 링크로 들어와서 내 것도 뽑았으면: 바로 궁합
+function FriendBox({ friend, me, myCode }: { friend: RecapShare; me: MateTaste; myCode: string }) {
+  const friendName = friend.quiz.name === "친구" ? "친구" : friend.quiz.name;
+  const pair = `${quizCodeOf(recapCodeOf(friend))}.${quizCodeOf(myCode)}`;
+  return (
+    <div className="mx-auto max-w-[400px] space-y-2">
+      <FriendCompat friend={friend.quiz} me={me} />
+      <p className="text-center text-[12.5px] text-cream/65">
+        {friendName} 영수증이랑 나란히 보기:{" "}
+        <Link href={recapPath(recapCodeOf(friend))} className="font-extrabold underline underline-offset-2">
+          {friendName} 영수증
+        </Link>{" "}
+        ·{" "}
+        <Link href={`/team?m=${pair}`} className="font-extrabold underline underline-offset-2">
+          팀 조합 보기
+        </Link>
+      </p>
+    </div>
+  );
+}
+
+const recapCodeOf = (r: RecapShare) => encodeRecap(r);
 
 // 영수증 이미지(9:16) 저장·공유. 영수증이 보이면 미리 만들어 둔다(누른 직후에만 공유 창이 열려서).
 function SaveImageButton({ input }: { input: ReceiptInput }) {

@@ -16,7 +16,7 @@ import { SITE_HOST, SITE_NAME } from "@/lib/site";
 
 export interface ReceiptProps {
   paper: Paper;
-  issued: string; // 뽑은 시각 "2026.12.05 17:44"
+  issued?: string; // 뽑은 시각 "2026.12.05 17:44"(친구가 받은 화면에는 없음)
   name: string;
   typeTitle: string;
   stats: RecapStats;
@@ -25,8 +25,8 @@ export interface ReceiptProps {
   roast: string;
   award: string;
   combo: string; // 조합형 칭호 "홍대 쫄보 거주민 비명 합창단장"
-  placeNote: string | null; // 서식지 사실 한 줄
-  countNote: string | null; // "방탈깍노트 등록 테마의 33%만큼"
+  placeNote?: string | null; // 서식지 사실 한 줄(친구가 받은 화면에는 없음: DB 를 안 읽는다)
+  countNote?: string | null; // "등록 테마 910개의 14%만큼"
 
   equivalents: string[];
   serial: string; // 4자리
@@ -91,7 +91,7 @@ export default function Receipt(p: ReceiptProps) {
         <Stamp text={paper.stamp} color={paper.accent} animate={p.animate} />
       </div>
       <p className="mt-3 text-[10.5px] leading-snug opacity-60 [word-break:keep-all]">
-        발행 {p.issued} · No.{p.serial} · {SITE_HOST}
+        {p.issued ? `발행 ${p.issued} · ` : ""}No.{p.serial} · {SITE_HOST}
         <br />* 재미로 뽑는 영수증이에요. 금액·시간은 {stats.fromRecords ? "내 기록과 테마 정보" : "답한 숫자와 테마 평균"}로 낸 추정치예요.
       </p>
     </>
