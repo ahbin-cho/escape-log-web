@@ -18,6 +18,8 @@ import { award, roast, scaredLevel, SCARED_NICK } from "@/lib/recap/roast";
 import { valuesFromRecords } from "@/lib/recap/input";
 import { DRAW_QUESTIONS, DRAW_SAY, FEAR_QUESTIONS, FEAR_SAY, PLAY_QUESTIONS, PLAY_SAY, pickQuestion } from "@/lib/recap/persona";
 import { trackAttributionEvent } from "@/lib/track";
+import { makeReceiptCard, type ReceiptInput } from "@/lib/recap/receipt-card";
+import { shareOrDownload } from "@/lib/share-file";
 import Loader from "@/components/Loader";
 import { ButtonLock, ChoiceLock, DirectionLock, NameDoor, NumberDial, Padlock, Stage } from "./Locks";
 import Receipt from "./Receipt";
@@ -381,6 +383,20 @@ export default function RecapClient() {
   const grudges = allGrudges(typeId, stats.place).filter((g) => picked.includes(g.id));
   const combo = comboTitle({ place: stats.place, scaredNick: SCARED_NICK[scared], typeTitle: QUIZ_TYPES[shownType].title });
   const share = catalogShare(stats.count, catalog.length);
+  const cardInput: ReceiptInput = {
+    paper,
+    name: name || "나",
+    typeTitle: QUIZ_TYPES[shownType].title,
+    combo,
+    stats,
+    scared,
+    grudges,
+    roast: roast(input),
+    award: award({ ...input, brand: stats.brand, brandCount: stats.brandCount }),
+    equivalents: equivalents(stats),
+    serial: serialOf(`${typeId}${fear}${stats.count}${picked.join("")}${name}`),
+    issued,
+  };
 
   return (
     <div className="space-y-10">
@@ -412,14 +428,7 @@ export default function RecapClient() {
       </div>
 
       <div className={`mx-auto flex max-w-[360px] gap-2 ${s.fadeUp}`} style={{ animationDelay: "1.6s" }}>
-        <button
-          type="button"
-          disabled
-          title="다음 단계에서 붙여요"
-          className="rough flex-1 rounded-xl border-[2px] border-[#1D1D1D] bg-candy py-3 text-sm font-extrabold opacity-50 shadow-[3px_3px_0_0_#1D1D1D]"
-        >
-          이미지 저장 (준비 중)
-        </button>
+        <SaveImageButton input={cardInput} />
         <button
           type="button"
           onClick={restart}
@@ -450,6 +459,42 @@ export default function RecapClient() {
         typeTitle={type.title}
       />
     </div>
+  );
+}
+
+// 영수증 이미지(9:16) 저장·공유. 영수증이 보이면 미리 만들어 둔다(누른 직후에만 공유 창이 열려서).
+function SaveImageButton({ input }: { input: ReceiptInput }) {
+  const [file, setFile] = useState<File | null>(null);
+  const [failed, setFailed] = useState(false);
+  const key = `${input.paper.typeId}|${input.serial}|${input.name}|${input.issued}`;
+  useEffect(() => {
+    let alive = true;
+    setFile(null);
+    setFailed(false);
+    makeReceiptCard(input)
+      .then((blob) => alive && setFile(new File([blob], "talkkak-receipt.png", { type: "image/png" })))
+      .catch(() => alive && setFailed(true));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  async function save() {
+    if (!file) return;
+    trackAttributionEvent("recap_share");
+    await shareOrDownload(file, { title: `${input.name}의 방탈출 영수증` });
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={save}
+      disabled={!file}
+      className="rough flex-1 rounded-xl border-[2px] border-[#1D1D1D] bg-candy py-3 text-sm font-extrabold shadow-[3px_3px_0_0_#1D1D1D] disabled:opacity-60"
+    >
+      {file ? "🧾 이미지 저장" : failed ? "이미지를 못 만들었어요" : "이미지 만드는 중…"}
+    </button>
   );
 }
 
