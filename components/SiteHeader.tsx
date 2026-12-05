@@ -15,12 +15,13 @@ const navLink =
 
 // 클릭해서 둘러볼 곳 위주(운영자 요청 2026-12-05).
 // hot: 주황 테두리로 눈에 띄게(기간 한정 놀거리). 내릴 땐 이 줄만 지운다.
-const EXPLORE: { href: string; label: string; hot?: boolean }[] = [
+// short: 데스크톱 헤더용 짧은 글자(넘치면 "로그인"이 둘째 줄로 내려간다).
+const EXPLORE: { href: string; label: string; short?: string; hot?: boolean }[] = [
   { href: "/best", label: "조건·취향" },
   { href: "/cafe", label: "브랜드" },
   { href: "/region", label: "지역" },
   { href: "/feed", label: "모두의 후기" },
-  { href: "/recap", label: "🧾 영수증 뽑기", hot: true }, // 2026-12 운영자 요청
+  { href: "/recap", label: "🧾 영수증 뽑기", short: "🧾 영수증", hot: true }, // 2026-12 운영자 요청
 ];
 
 export default function SiteHeader() {
@@ -76,8 +77,13 @@ export default function SiteHeader() {
           <SearchButton />
           {/* 취향 찾기는 헤더에서 뺌(운영자 결정 2026-12-05). 탐색 메뉴는 EXPLORE 한 곳에서 */}
           {EXPLORE.map((m) => (
-            <Link key={m.href} href={m.href} className={`${navLink} hidden md:inline-block ${m.hot ? "text-candy hover:text-candy" : ""}`}>
-              {m.label}
+            // hot 은 넓은 화면(lg)에서만: md~lg 사이는 자리가 모자라 한 줄이 넘친다
+            <Link
+              key={m.href}
+              href={m.href}
+              className={`${navLink} hidden whitespace-nowrap ${m.hot ? "!text-candy lg:inline-block" : "md:inline-block"}`}
+            >
+              {m.short ?? m.label}
             </Link>
           ))}
           <Link href="/new" className={`${navBase} mx-1 bg-candy text-white shadow-cute`}>
