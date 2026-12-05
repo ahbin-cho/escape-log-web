@@ -14,11 +14,13 @@ const navLink =
   "rounded-lg px-2.5 py-1.5 text-sm font-bold text-cream/80 transition hover:bg-edge/10 hover:text-cream";
 
 // 클릭해서 둘러볼 곳 위주(운영자 요청 2026-12-05).
-const EXPLORE = [
+// hot: 주황 테두리로 눈에 띄게(기간 한정 놀거리). 내릴 땐 이 줄만 지운다.
+const EXPLORE: { href: string; label: string; hot?: boolean }[] = [
   { href: "/best", label: "조건·취향" },
   { href: "/cafe", label: "브랜드" },
   { href: "/region", label: "지역" },
   { href: "/feed", label: "모두의 후기" },
+  { href: "/recap", label: "🧾 영수증 뽑기", hot: true }, // 2026-12 운영자 요청
 ];
 
 export default function SiteHeader() {
@@ -74,7 +76,7 @@ export default function SiteHeader() {
           <SearchButton />
           {/* 취향 찾기는 헤더에서 뺌(운영자 결정 2026-12-05). 탐색 메뉴는 EXPLORE 한 곳에서 */}
           {EXPLORE.map((m) => (
-            <Link key={m.href} href={m.href} className={`${navLink} hidden md:inline-block`}>
+            <Link key={m.href} href={m.href} className={`${navLink} hidden md:inline-block ${m.hot ? "text-candy hover:text-candy" : ""}`}>
               {m.label}
             </Link>
           ))}
@@ -100,11 +102,14 @@ export default function SiteHeader() {
       </div>
       {/* 모바일: 헤더 아래 가로 줄로 탐색 메뉴(데스크톱은 위 nav 에) */}
       <nav aria-label="둘러보기" className="no-scrollbar mx-auto flex max-w-5xl gap-1.5 overflow-x-auto px-4 pb-2.5 md:hidden">
-        {EXPLORE.map((m) => (
+        {/* 모바일 줄은 좁아 끝이 잘리니 hot 을 맨 앞에 */}
+        {[...EXPLORE.filter((m) => m.hot), ...EXPLORE.filter((m) => !m.hot)].map((m) => (
           <Link
             key={m.href}
             href={m.href}
-            className="rough-sm shrink-0 whitespace-nowrap rounded-full border-2 border-edge/30 bg-panel px-3 py-1 text-[13px] font-bold transition hover:border-candy hover:text-candy"
+            className={`rough-sm shrink-0 whitespace-nowrap rounded-full border-2 px-3 py-1 text-[13px] font-bold transition hover:border-candy hover:text-candy ${
+              m.hot ? "border-candy bg-candy/15" : "border-edge/30 bg-panel"
+            }`}
           >
             {m.label}
           </Link>

@@ -14,4 +14,15 @@ export type Banner = {
 
 // 지금은 비워 둠(배열이 비면 홈에 배너 영역이 안 그려진다).
 // 서울·브랜드 진입은 홈 "지역별 테마" 제목 옆 링크로 옮김.
-export const BANNERS: Banner[] = [];
+// 2026-12: 방탈출 영수증 뽑기(운영자 요청). 관리자 → 사이트 문구에 배너가 하나라도 있으면 그쪽이 우선.
+export const BANNERS: Banner[] = [
+  {
+    id: "recap",
+    art: "/mascot.png",
+    title: "방탈출 영수증 뽑기",
+    body: "자물쇠 7개 풀면 16가지 종이 중 하나가 나와. 퇴마 정산서? 사건 조서? 탑승권?",
+    cta: "영수증 뽑기",
+    href: "/recap",
+    tone: "candy",
+  },
+];

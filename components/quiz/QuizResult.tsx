@@ -81,6 +81,12 @@ export default function QuizResult({
         <TypeRarity typeId={typeId} />
         <ShareButton values={values} />
         <StoryCardButton typeId={typeId} fear={values.fear} hint={values.hint} players={values.players} />
+        <Link
+          href={`/recap?type=${typeId}&fear=${values.fear}`}
+          className="mx-auto mt-2 block w-fit py-2 text-sm font-extrabold underline decoration-2 underline-offset-4 hover:text-candy"
+        >
+          🧾 내 유형 종이로 영수증 뽑기
+        </Link>
       </TypeCard>
 
       {friend && (

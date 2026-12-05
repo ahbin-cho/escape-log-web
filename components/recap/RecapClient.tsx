@@ -126,6 +126,18 @@ export default function RecapClient() {
       const from = new URLSearchParams(window.location.search).get("from");
       if (from) setFriend(decodeRecap(from));
 
+      // 취향 찾기 결과에서 "내 유형 종이로"(?type=&fear=) 왔으면 그 유형으로 바로(페르소나 문답 건너뜀)
+      const qp = new URLSearchParams(window.location.search);
+      const t = qp.get("type");
+      const f = Number(qp.get("fear"));
+      if (t && (TYPE_IDS as string[]).includes(t)) {
+        const [d, p] = t.split("-") as [Draw, Play];
+        setDraw(d);
+        setPlay(p);
+        if (f >= 1 && f <= 5) setFear(Math.round(f));
+        setSkipPersona(true);
+      }
+
       // 개발용: ?sample=thrill-team 이면 페르소나 문답을 건너뛴다
       const sample = IS_DEV ? new URLSearchParams(window.location.search).get("sample") : null;
       if (sample && (TYPE_IDS as string[]).includes(sample)) {
@@ -229,7 +241,9 @@ export default function RecapClient() {
             너만의 영수증이 나와
           </h2>
           <p className="mt-2 text-[13px] text-white/65 [word-break:keep-all]">
-            답에 따라 16가지 종이 중 하나가 뽑혀. 퇴마 정산서? 사건 조서? 탑승권?
+            {skipPersona && typeId
+              ? `${QUIZ_TYPES[typeId].title} 유형 그대로 · ${paperFor(typeId).kind}로 뽑아 줄게.`
+              : "답에 따라 16가지 종이 중 하나가 뽑혀. 퇴마 정산서? 사건 조서? 탑승권?"}
           </p>
           {/* 어떤 종이가 나올지 모르는 맛: 종이 색 미리보기 부채 */}
           <div className="relative mx-auto mt-7 h-[120px] w-[260px]" aria-hidden>

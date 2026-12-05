@@ -196,6 +196,21 @@ export default function RecordsPage() {
         }
       />
 
+      {records.length > 0 && (
+        <Link
+          href="/recap"
+          className="mt-2 flex min-h-[44px] items-center justify-between gap-3 rounded-xl border-2 border-edge/15 bg-panel px-3.5 py-2.5 text-[13px] transition hover:border-candy"
+        >
+          <span className="min-w-0 [word-break:keep-all]">
+            <b className="font-extrabold">🧾 내 기록으로 영수증 뽑기</b>
+            <span className="text-cream/60"> · 방 수·동네·단골은 기록에서 자동으로</span>
+          </span>
+          <span className="shrink-0 font-extrabold text-candy" aria-hidden>
+            →
+          </span>
+        </Link>
+      )}
+
       {guest && (
         <div className="mt-2 flex items-center gap-3 rounded-xl bg-[#FFF3E6] px-3.5 py-3">
           <p className="min-w-0 flex-1 text-[13px] leading-snug [word-break:keep-all]">
