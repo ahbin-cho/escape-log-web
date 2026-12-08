@@ -138,3 +138,10 @@ export function parseFaq(text: string): Spotlight["faq"] {
 export function faqToText(faq: Spotlight["faq"]): string {
   return faq.map((f) => `${f.q} | ${f.a}`).join("\n");
 }
+
+// cafe_includes 에 매장 이름 대신 테마 ID 를 쉼표로 적으면 여러 매장 테마를 그 순서대로 묶는다(연말 추천 같은 모음).
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function themeIdList(cafeIncludes: string): string[] | null {
+  const parts = cafeIncludes.split(",").map((x) => x.trim()).filter(Boolean);
+  return parts.length > 0 && parts.every((p) => UUID.test(p)) ? parts : null;
+}

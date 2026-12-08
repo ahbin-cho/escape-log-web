@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeSpotlights, factsToText, faqToText, parseFacts, parseFaq, spotlightFromRow, SPOTLIGHTS } from "./spotlight";
+import { activeSpotlights, factsToText, faqToText, parseFacts, parseFaq, spotlightFromRow, SPOTLIGHTS, themeIdList } from "./spotlight";
 
 describe("화제의 방", () => {
   it("여러 줄 입력을 목록으로, 다시 글로", () => {
@@ -29,5 +29,16 @@ describe("화제의 방", () => {
   it("노출 기간이 지난 것은 홈에서 빠진다", () => {
     expect(activeSpotlights(SPOTLIGHTS, "2026-11-13").length).toBe(1);
     expect(activeSpotlights(SPOTLIGHTS, "2027-01-01").length).toBe(0);
+  });
+});
+
+describe("여러 매장 모음(테마 ID 목록)", () => {
+  it("쉼표로 나눈 테마 ID 면 순서대로 목록, 매장 이름이면 null", () => {
+    expect(themeIdList("db5e4d4a-33b0-4775-ba6f-7bea834d92cf, 601fe8aa-c59a-403a-8fec-9a57aef8e547")).toEqual([
+      "db5e4d4a-33b0-4775-ba6f-7bea834d92cf",
+      "601fe8aa-c59a-403a-8fec-9a57aef8e547",
+    ]);
+    expect(themeIdList("메이플스토리 이스케이프")).toBeNull();
+    expect(themeIdList("db5e4d4a-33b0-4775-ba6f-7bea834d92cf, 메이플")).toBeNull();
   });
 });

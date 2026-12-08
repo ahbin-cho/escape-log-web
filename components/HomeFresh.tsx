@@ -67,7 +67,7 @@ export async function HomeMystery() {
 }
 
 export async function HomeNewAndHot() {
-  const [themes, hot] = await Promise.all([getAllThemes(), popularThemes(7, 12)]);
+  const [themes, hot] = await Promise.all([getAllThemes(), popularThemes(30, 12)]); // 이번 달(최근 30일, 운영자 결정 2026-12-08)
   const byId = new Map(themes.map((t) => [t.id, t]));
 
   const hotList = hot
@@ -84,9 +84,9 @@ export async function HomeNewAndHot() {
     <section aria-labelledby="home-hot" className="min-w-0 space-y-3">
       <div>
         <h2 id="home-hot" className="text-xl">
-          🔥 이번 주 많이 찾는 방
+          🔥 이번 달 많이 찾는 방
         </h2>
-        <p className="mt-0.5 text-xs font-bold text-cream/50">최근 7일 예약 페이지 이동 기준</p>
+        <p className="mt-0.5 text-xs font-bold text-cream/50">최근 30일 예약 페이지 이동 기준</p>
       </div>
       <ol className="no-scrollbar -mx-1 flex gap-3 overflow-x-auto px-1 pb-1">
         {hotList.map(({ theme: t, clicks }, i) => (

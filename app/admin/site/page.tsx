@@ -126,7 +126,7 @@ export default function AdminSite() {
             <ul className="space-y-2">
               {list.length === 0 && (
                 <li className="rounded-2xl border-2 border-dashed border-edge/30 py-6 text-center text-sm text-cream/55">
-                  {kind === "chip" ? "비어 있어요 → 사이트는 기본 칩(강남·홍대…)을 보여 줘요" : "비어 있어요 → 홈 구좌(이번 주 많이 찾는 방 옆)는 기본 배너(영수증 뽑기)를 보여 줘요"}
+                  {kind === "chip" ? "비어 있어요 → 사이트는 기본 칩(강남·홍대…)을 보여 줘요" : "비어 있어요 → 홈 구좌(이번 달 많이 찾는 방 옆)는 기본 배너(영수증 뽑기)를 보여 줘요"}
                 </li>
               )}
               {list.map((r, i) => {
