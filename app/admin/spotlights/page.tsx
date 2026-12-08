@@ -304,21 +304,40 @@ export default function AdminSpotlights() {
       {form && (
         <div className="space-y-4 rounded-2xl border-2 border-edge bg-panel p-5">
           <h2 className="text-lg">{form.isNew ? "새 화제의 방" : `고치기 · ${form.slug}`}</h2>
+          {/* 홈 구좌 미리보기(글자만, 포스터 자리는 회색) */}
+          <div className="overflow-hidden rounded-2xl bg-edge text-ink" aria-label="홈 구좌 미리보기">
+            <div className="px-5 pb-3 pt-5">
+              <p className="flex items-center gap-2 text-[11px] font-extrabold tracking-[0.22em] text-candy">
+                <span className="h-px w-6 bg-candy" />
+                {form.label || "꼬리표"} · {form.name || "이름"}
+              </p>
+              <p className="mt-3 text-2xl leading-snug [word-break:keep-all]">{form.title || "제목"}</p>
+              <p className="mt-2 text-sm leading-relaxed text-ink/60 [word-break:keep-all]">{form.lead || "소개"}</p>
+            </div>
+            <div className="flex gap-2 px-5 pb-1">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <span key={i} className="aspect-[3/4] w-16 rounded-md bg-ink/15" />
+              ))}
+            </div>
+            <div className="mt-3 flex justify-end border-t border-ink/15 px-5 py-2.5">
+              <span className="rounded-full border border-ink/25 px-3 py-1 text-[12px] font-extrabold">{form.name || "이름"} 모아 보기 →</span>
+            </div>
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className={label}>이름 *</label>
+              <label className={label}>이름 * <span className="font-normal text-cream/50">(홈 구좌 맨 위 작은 글씨 뒤쪽 · 버튼 “○○ 모아 보기”)</span></label>
               <input className={field} value={form.name} onChange={(e) => upd("name", e.target.value)} placeholder="메이플스토리 이스케이프" />
             </div>
             <div>
-              <label className={label}>꼬리표</label>
+              <label className={label}>꼬리표 <span className="font-normal text-cream/50">(홈 구좌 맨 위 작은 주황 글씨 앞쪽)</span></label>
               <input className={field} value={form.label} onChange={(e) => upd("label", e.target.value)} placeholder="신규 오픈 / 예약 오픈 / 이벤트" />
             </div>
             <div className="sm:col-span-2">
-              <label className={label}>제목 * (궁금하게 한 문장)</label>
+              <label className={label}>제목 * <span className="font-normal text-cream/50">(홈 구좌 큰 글씨 · 궁금하게 한 문장)</span></label>
               <input className={field} value={form.title} onChange={(e) => upd("title", e.target.value)} placeholder="결말이 비어 있는 책 다섯 권이 발견됐다" />
             </div>
             <div className="sm:col-span-2">
-              <label className={label}>소개 (한두 문장)</label>
+              <label className={label}>소개 <span className="font-normal text-cream/50">(홈 구좌 제목 아래 회색 글씨 · 한두 문장)</span></label>
               <textarea rows={3} className={field} value={form.lead} onChange={(e) => upd("lead", e.target.value)} />
             </div>
             <div>
