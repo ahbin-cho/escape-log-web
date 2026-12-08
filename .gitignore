@@ -46,3 +46,6 @@ __pycache__/
 
 # 릴스 시안 영상은 저장소에 올리지 않는다(템플릿·그림만 올림, 영상은 다시 뽑으면 됨)
 tools/ig/assets/reels/*.mp4
+
+# 판매처가 재배포 금지한 프롬프트(PickBite) — 로컬에만 둔다(공개 저장소)
+.claude/skills/ig-sketch-poster/prompt.md

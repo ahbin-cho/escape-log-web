@@ -6,4 +6,7 @@ describe("regionFromText 이름형 매장 보정", () => {
     expect(regionFromText("골든타임이스케이프 2호점")).toBe("경기");
     expect(regionFromText("골든타임이스케이프 1호점")).toBe("경기");
   });
+  it("딥띵커(홍대 2곳)는 서울", () => {
+    expect(regionFromText("딥띵커 다크점")).toBe("서울");
+  });
 });
