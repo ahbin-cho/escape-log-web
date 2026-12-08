@@ -75,12 +75,12 @@ export async function HomeNewAndHot() {
     .slice(0, 8)
     .map((h) => ({ theme: byId.get(h.themeId)!, clicks: h.clicks }));
   // 많이 찾는 방이 모자라도 구좌는 보여 준다.
-  if (hotList.length < HOT_MIN_THEMES) return <HomeSlot className="lg:max-w-sm" />;
+  if (hotList.length < HOT_MIN_THEMES) return <HomeSlot className="md:max-w-sm" />;
 
   // 포스터 가로 줄(운영자 요청 2026-11-26: 포스터와 함께, 홈 위쪽으로)
   // + 오른쪽(모바일은 아래) 관리자 구좌(운영자 요청 2026-12-08: '많이 찾는 방'과 엮어서)
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8">
+    <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_280px] md:items-start md:gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
     <section aria-labelledby="home-hot" className="min-w-0 space-y-3">
       <div>
         <h2 id="home-hot" className="text-xl">
@@ -110,7 +110,7 @@ export async function HomeNewAndHot() {
         ))}
       </ol>
     </section>
-    <HomeSlot className="lg:pt-[52px]" />
+    <HomeSlot className="md:pt-[52px]" />
     </div>
   );
 }

@@ -58,7 +58,7 @@ export default function HomeHeroSlot({ banners, className = "" }: { banners: Ban
           </span>
         )}
         <div className="relative max-w-[66%]">
-          <h2 className="text-lg leading-tight [text-wrap:balance] sm:text-xl">{b.title}</h2>
+          <h2 className="text-lg leading-tight [text-wrap:balance] [word-break:keep-all] sm:text-xl">{b.title}</h2>
           {b.body && (
             <p className="mt-1.5 text-[13px] font-medium leading-snug text-cream/70 [word-break:keep-all]">{b.body}</p>
           )}
