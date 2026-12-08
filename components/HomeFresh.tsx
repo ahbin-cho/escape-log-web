@@ -1,4 +1,5 @@
 import HomeSlot from "@/components/HomeSlot";
+import HomeSpotlight, { activeSpotlight } from "@/components/HomeSpotlight";
 import Link from "next/link";
 import { getAllThemes, popularThemes } from "@/lib/catalog-server";
 import { cleanTeaser, dailyMystery, teaserPreview } from "@/lib/home-picks";
@@ -74,13 +75,20 @@ export async function HomeNewAndHot() {
     .filter((h) => h.clicks >= 2 && byId.has(h.themeId))
     .slice(0, 8)
     .map((h) => ({ theme: byId.get(h.themeId)!, clicks: h.clicks }));
-  // 많이 찾는 방이 모자라도 구좌는 보여 준다.
-  if (hotList.length < HOT_MIN_THEMES) return <HomeSlot className="md:max-w-sm" />;
+  // 구좌(운영자 요청 2026-12-08): 기간이 남은 스포트라이트 모음이 있으면 메이플 때 같은 잡지 지면을
+  // '많이 찾는 방' 바로 아래 전체 폭으로. 없으면 관리자 배너 카드(HomeSlot)를 옆에 작게.
+  const spot = await activeSpotlight();
+  if (hotList.length < HOT_MIN_THEMES) return spot ? <HomeSpotlight /> : <HomeSlot className="md:max-w-sm" />;
 
   // 포스터 가로 줄(운영자 요청 2026-11-26: 포스터와 함께, 홈 위쪽으로)
-  // + 오른쪽(모바일은 아래) 관리자 구좌(운영자 요청 2026-12-08: '많이 찾는 방'과 엮어서)
   return (
-    <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_280px] md:items-start md:gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
+    <div
+      className={
+        spot
+          ? "space-y-6"
+          : "grid gap-5 md:grid-cols-[minmax(0,1fr)_280px] md:items-start md:gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8"
+      }
+    >
     <section aria-labelledby="home-hot" className="min-w-0 space-y-3">
       <div>
         <h2 id="home-hot" className="text-xl">
@@ -110,7 +118,7 @@ export async function HomeNewAndHot() {
         ))}
       </ol>
     </section>
-    <HomeSlot className="md:pt-[52px]" />
+    {spot ? <HomeSpotlight /> : <HomeSlot className="md:pt-[52px]" />}
     </div>
   );
 }

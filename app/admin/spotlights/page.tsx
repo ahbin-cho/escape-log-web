@@ -9,8 +9,100 @@ import {
   parseFacts,
   parseFaq,
   spotlightFromRow,
+  themeIdList,
   type SpotlightRow,
 } from "@/lib/spotlight";
+
+type Pick = { id: string; name: string; cafe: string };
+
+// 테마 직접 고르기: 이름으로 찾아 넣고, 빼고, 순서를 바꾼다. 저장은 cafe_includes 에 테마 ID 를 쉼표로.
+function ThemePicker({ ids, onChange }: { ids: string[]; onChange: (ids: string[]) => void }) {
+  const [picked, setPicked] = useState<Pick[]>([]);
+  const [q, setQ] = useState("");
+  const [found, setFound] = useState<Pick[]>([]);
+
+  useEffect(() => {
+    if (ids.length === 0) return setPicked([]);
+    if (ids.join() === picked.map((p) => p.id).join()) return;
+    createClient()
+      .from("catalog")
+      .select("id,name,cafe")
+      .in("id", ids)
+      .then(({ data }) => {
+        const rows = (data as Pick[]) ?? [];
+        setPicked(ids.map((id) => rows.find((r) => r.id === id)).filter((r): r is Pick => !!r));
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ids.join()]);
+
+  useEffect(() => {
+    const k = q.trim();
+    if (k.length < 1) return setFound([]);
+    const t = setTimeout(async () => {
+      const { data } = await createClient()
+        .from("catalog")
+        .select("id,name,cafe")
+        .or(`name.ilike.%${k.replace(/[,()]/g, " ")}%,cafe.ilike.%${k.replace(/[,()]/g, " ")}%`)
+        .limit(12);
+      setFound((data as Pick[]) ?? []);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [q]);
+
+  const set = (list: Pick[]) => {
+    setPicked(list);
+    onChange(list.map((p) => p.id));
+  };
+  const move = (i: number, d: number) => {
+    const j = i + d;
+    if (j < 0 || j >= picked.length) return;
+    const next = [...picked];
+    [next[i], next[j]] = [next[j], next[i]];
+    set(next);
+  };
+
+  return (
+    <div className="space-y-3">
+      <ol className="space-y-1.5">
+        {picked.length === 0 && <li className="text-xs text-cream/50">아직 고른 테마가 없어요. 아래에서 찾아 넣어 주세요(3개 이상이면 홈에 나와요).</li>}
+        {picked.map((p, i) => (
+          <li key={p.id} className="flex items-center gap-2 rounded-xl border-2 border-edge/40 bg-ink px-3 py-1.5 text-sm">
+            <span className="w-5 text-xs font-extrabold text-cream/50">{i + 1}</span>
+            <span className="min-w-0 flex-1 truncate font-bold">
+              {p.name} <span className="font-normal text-cream/55">· {p.cafe}</span>
+            </span>
+            <button type="button" onClick={() => move(i, -1)} className="px-1 font-bold" aria-label="위로">↑</button>
+            <button type="button" onClick={() => move(i, 1)} className="px-1 font-bold" aria-label="아래로">↓</button>
+            <button type="button" onClick={() => set(picked.filter((x) => x.id !== p.id))} className="px-1 font-bold text-red-500">
+              빼기
+            </button>
+          </li>
+        ))}
+      </ol>
+      <input className={field} value={q} onChange={(e) => setQ(e.target.value)} placeholder="테마나 매장 이름으로 찾기 (예: 층간소음, 키이스케이프)" />
+      {found.length > 0 && (
+        <ul className="max-h-60 space-y-1 overflow-y-auto">
+          {found.map((f) => {
+            const on = picked.some((p) => p.id === f.id);
+            return (
+              <li key={f.id}>
+                <button
+                  type="button"
+                  disabled={on}
+                  onClick={() => set([...picked, f])}
+                  className="w-full rounded-lg px-3 py-1.5 text-left text-sm hover:bg-candy/15 disabled:opacity-40"
+                >
+                  {on ? "✓ " : "+ "}
+                  <b>{f.name}</b> <span className="text-cream/55">· {f.cafe}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 // 화제의 방 관리: 홈 "지금 화제인 방"과 /spotlight/<주소> 정리 페이지의 내용을 넣고 고친다.
 // 저장하면 최대 1시간 안에 사이트에 반영된다(홈·정리 페이지가 1시간마다 다시 만들어짐).
@@ -66,6 +158,7 @@ export default function AdminSpotlights() {
   const [form, setForm] = useState<Form | null>(null);
   const [saving, setSaving] = useState(false);
   const [matched, setMatched] = useState<number | null>(null);
+  const [byName, setByName] = useState(false); // 테마 묶는 방식: false=직접 고르기, true=매장 이름
 
   async function reload() {
     const { data, error } = await createClient()
@@ -83,7 +176,7 @@ export default function AdminSpotlights() {
   // 매장 이름으로 묶이는 테마가 몇 개인지 바로 보여 준다(0개면 홈에 안 나온다)
   useEffect(() => {
     const key = form?.cafe_includes.trim();
-    if (!key) {
+    if (!key || themeIdList(key)) {
       setMatched(null);
       return;
     }
@@ -101,6 +194,7 @@ export default function AdminSpotlights() {
 
   function edit(r: SpotlightRow) {
     const s = spotlightFromRow(r);
+    setByName(!!r.cafe_includes.trim() && !themeIdList(r.cafe_includes));
     setForm({
       slug: r.slug,
       label: r.label,
@@ -168,7 +262,7 @@ export default function AdminSpotlights() {
         <p className="text-sm text-cream/60">
           홈 “지금 화제인 방”에는 노출 기간이 남은 것 중 맨 위 하나가 나와요. 저장 후 최대 1시간 안에 반영돼요.
         </p>
-        <button onClick={() => setForm(empty())} className="rough shrink-0 rounded-xl border-2 border-edge bg-candy px-4 py-2 text-sm font-extrabold text-edge shadow-cute">
+        <button onClick={() => { setByName(false); setForm(empty()); }} className="rough shrink-0 rounded-xl border-2 border-edge bg-candy px-4 py-2 text-sm font-extrabold text-edge shadow-cute">
           + 새로 올리기
         </button>
       </div>
@@ -232,17 +326,44 @@ export default function AdminSpotlights() {
               <input className={field} value={form.slug} disabled={!form.isNew} onChange={(e) => upd("slug", e.target.value.toLowerCase())} placeholder="maplestory-escape" />
               <p className={hint}>{SITE_HOST}/spotlight/{form.slug || "…"}</p>
             </div>
-            <div>
-              <label className={label}>묶을 매장 이름</label>
-              <input className={field} value={form.cafe_includes} onChange={(e) => upd("cafe_includes", e.target.value)} placeholder="메이플스토리 이스케이프" />
-              <p className={hint}>
-                매장명에 이 글자가 들어간 테마를 보여 줘요.{" "}
-                {matched !== null && (
-                  <b className={matched ? "text-mint" : "text-red-500"}>
-                    {matched ? `테마 ${matched}개가 묶여요` : "묶이는 테마가 없어요(홈에 안 나와요). 카탈로그에 먼저 넣어 주세요"}
-                  </b>
-                )}
-              </p>
+            <div className="sm:col-span-2">
+              <label className={label}>보여 줄 테마</label>
+              <div className="mb-2 flex gap-2 text-sm font-bold">
+                {[
+                  { on: !byName, text: "직접 고르기", go: false },
+                  { on: byName, text: "매장 이름으로 묶기", go: true },
+                ].map((m) => (
+                  <button
+                    key={m.text}
+                    type="button"
+                    onClick={() => {
+                      if (m.go !== byName) upd("cafe_includes", "");
+                      setByName(m.go);
+                    }}
+                    className={`rounded-full border-2 px-3 py-1 ${m.on ? "border-candy bg-candy/15" : "border-edge/30"}`}
+                  >
+                    {m.text}
+                  </button>
+                ))}
+              </div>
+              {!byName ? (
+                <>
+                  <ThemePicker ids={themeIdList(form.cafe_includes) ?? []} onChange={(ids) => upd("cafe_includes", ids.join(", "))} />
+                  <p className={hint}>고른 순서대로 홈 구좌·정리 페이지에 나와요. 포스터 꼬리표는 아래 &lsquo;알아 둘 것&rsquo; 항목 이름(예: 🙋 혼자)에 테마 이름을 적으면 그걸로 붙어요.</p>
+                </>
+              ) : (
+                <>
+                  <input className={field} value={form.cafe_includes} onChange={(e) => upd("cafe_includes", e.target.value)} placeholder="메이플스토리 이스케이프" />
+                  <p className={hint}>
+                    매장명에 이 글자가 들어간 테마를 보여 줘요.{" "}
+                    {matched !== null && (
+                      <b className={matched ? "text-mint" : "text-red-500"}>
+                        {matched ? `테마 ${matched}개가 묶여요` : "묶이는 테마가 없어요(홈에 안 나와요). 카탈로그에 먼저 넣어 주세요"}
+                      </b>
+                    )}
+                  </p>
+                </>
+              )}
             </div>
             <div>
               <label className={label}>홈 노출 마지막 날</label>
