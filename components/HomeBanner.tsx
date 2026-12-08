@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { BANNERS as DEFAULT_BANNERS, type Banner } from "@/lib/banners";
+import type { Banner } from "@/lib/banners";
 import { kstDate } from "@/lib/home-picks";
-import { toBanners } from "@/lib/site-items";
+import { homeBanners } from "@/lib/site-items";
 import { useSiteItems } from "@/lib/use-site-items";
 
 const TONE: Record<Banner["tone"], string> = {
@@ -42,8 +42,7 @@ function Icon({ d }: { d: string }) {
 // 배너 내용은 관리자 → 사이트 문구(/admin/site) 에서 고친다(site_items, kind=banner). 표를 못 읽으면 lib/banners.ts.
 export default function HomeBanner() {
   const rows = useSiteItems();
-  const fromDb = rows ? toBanners(rows, kstDate(new Date())) : [];
-  const BANNERS = rows && rows.some((r) => r.kind === "banner") ? fromDb : DEFAULT_BANNERS;
+  const BANNERS = homeBanners(rows, kstDate(new Date()));
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [scrollable, setScrollable] = useState(false);

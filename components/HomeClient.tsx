@@ -5,7 +5,6 @@ import { getRecords,
   getGuestRecords, type EscapeRecord } from "@/lib/store";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import ImportBanner from "@/components/ImportBanner";
-import HomeBanner from "@/components/HomeBanner";
 import FeedPreview from "@/components/FeedPreview";
 import LoggedOutCTA from "@/components/LoggedOutCTA";
 import LoggedInHero from "@/components/LoggedInHero";
@@ -52,7 +51,7 @@ export default function HomeClient({ discover }: { discover: ReactNode }) {
       {loggedIn === true && <LoggedInHero records={records} />}
       {discover}
       <HomeRegionThemes />
-      <HomeBanner />
+      {/* 홈 배너는 '이번 주 많이 찾는 방' 옆 구좌(HomeSlot)로 옮김(2026-12-08) */}
       <ImportBanner />
 
       <FeedPreview />

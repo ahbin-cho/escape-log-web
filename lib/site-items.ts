@@ -2,7 +2,7 @@
 //   kind = "chip"   : 홈 검색창 아래 '많이 찾는' 칩 (+ 검색창 '이렇게 찾아보세요' 는 주소 없는 칩만)
 //   kind = "banner" : 홈 상단 배너
 // 표가 없거나 비었거나 못 읽으면 코드에 적힌 기본값을 쓴다(사이트가 깨지지 않게).
-import type { Banner } from "@/lib/banners";
+import { BANNERS as DEFAULT_BANNERS, type Banner } from "./banners";
 
 export type SiteKind = "chip" | "banner";
 export const SITE_KINDS: { kind: SiteKind; name: string; help: string }[] = [
@@ -59,4 +59,11 @@ export function toBanners(rows: SiteItemRow[], today: string): Banner[] {
       tone: (TONES as readonly string[]).includes(r.tone) ? (r.tone as Banner["tone"]) : "candy",
       ad: !!r.ad,
     }));
+}
+
+// 홈 구좌(첫 화면 오른쪽 칸 + 아래 배너 줄)에 걸 배너.
+// 표를 못 읽었거나 관리자 배너가 하나도 없으면 lib/banners.ts 기본값, 하나라도 있으면 관리자 것만(기간 끝나면 비움).
+export function homeBanners(rows: SiteItemRow[] | null, today: string): Banner[] {
+  if (!rows || !rows.some((r) => r.kind === "banner")) return DEFAULT_BANNERS;
+  return toBanners(rows, today);
 }

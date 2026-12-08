@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { liveItems, safePath, toBanners, toChips, type SiteItemRow } from "./site-items";
+import { homeBanners, liveItems, safePath, toBanners, toChips, type SiteItemRow } from "./site-items";
 
 const row = (o: Partial<SiteItemRow>): SiteItemRow => ({
   id: 1, kind: "chip", label: "강남", body: "", cta: "", href: "", art: "", tone: "candy", ad: false,
@@ -37,5 +37,13 @@ describe("site-items", () => {
     );
     expect(b).toHaveLength(1);
     expect(b[0]).toMatchObject({ title: "퀴즈", tone: "candy", cta: "보러 가기" });
+  });
+  it("홈 구좌: 표를 못 읽으면 기본 배너, 관리자 배너가 하나라도 있으면 그것만(기간 끝났으면 비움)", () => {
+    const fallback = homeBanners(null, "2026-12-08");
+    expect(fallback.length).toBeGreaterThan(0);
+    expect(homeBanners([row({ kind: "chip" })], "2026-12-08")).toEqual(fallback);
+    const live = row({ id: 7, kind: "banner", label: "메이플", href: "/spotlight/maple", art: "/mascot.png" });
+    expect(homeBanners([live], "2026-12-08").map((b) => b.title)).toEqual(["메이플"]);
+    expect(homeBanners([{ ...live, until: "2026-12-01" }], "2026-12-08")).toEqual([]);
   });
 });
