@@ -8,6 +8,8 @@ import {
   faqToText,
   parseFacts,
   parseFaq,
+  SPOTLIGHT_SORTS,
+  effectiveSort,
   spotlightFromRow,
   themeIdList,
   type SpotlightRow,
@@ -127,6 +129,7 @@ type Form = {
   source_url: string;
   checked_at: string;
   until: string;
+  sort_mode: string;
   isNew: boolean;
 };
 
@@ -148,6 +151,7 @@ const empty = (): Form => ({
   source_url: "",
   checked_at: today(),
   until: plusDays(30),
+  sort_mode: "manual",
   isNew: true,
 });
 
@@ -210,6 +214,7 @@ export default function AdminSpotlights() {
       source_url: r.source_url,
       checked_at: r.checked_at,
       until: r.until,
+      sort_mode: effectiveSort(r.cafe_includes, r.sort_mode),
       isNew: false,
     });
   }
@@ -221,9 +226,15 @@ export default function AdminSpotlights() {
     setSaving(true);
     const { isNew: _isNew, factsText, faqText, ...rest } = form;
     void _isNew;
-    const { error } = await createClient()
-      .from("spotlights")
-      .upsert({ ...rest, facts: parseFacts(factsText), faq: parseFaq(faqText) });
+    const row = { ...rest, facts: parseFacts(factsText), faq: parseFaq(faqText) };
+    let { error } = await createClient().from("spotlights").upsert(row);
+    // sort_mode 열을 아직 안 만든 DB 면 순서 설정 없이 저장(기본 순서로 나온다)
+    if (error && /sort_mode/.test(error.message)) {
+      const { sort_mode: _s, ...noSort } = row;
+      void _s;
+      ({ error } = await createClient().from("spotlights").upsert(noSort));
+      if (!error) alert("저장했어요. 다만 DB 에 정렬 칸(sort_mode)이 아직 없어 정렬 방식은 기본값으로 나와요.");
+    }
     setSaving(false);
     if (error) return alert(`저장 실패: ${error.message}`);
     setForm(null);
@@ -356,7 +367,10 @@ export default function AdminSpotlights() {
                     key={m.text}
                     type="button"
                     onClick={() => {
-                      if (m.go !== byName) upd("cafe_includes", "");
+                      if (m.go !== byName) {
+                        upd("cafe_includes", "");
+                        upd("sort_mode", m.go ? "popular" : "manual");
+                      }
                       setByName(m.go);
                     }}
                     className={`rounded-full border-2 px-3 py-1 ${m.on ? "border-candy bg-candy/15" : "border-edge/30"}`}
@@ -380,6 +394,20 @@ export default function AdminSpotlights() {
                         {matched ? `테마 ${matched}개가 묶여요` : "묶이는 테마가 없어요(홈에 안 나와요). 카탈로그에 먼저 넣어 주세요"}
                       </b>
                     )}
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-sm font-bold">
+                <span className="text-cream/60">테마 순서</span>
+                {SPOTLIGHT_SORTS.map((o) => (
+                  <button
+                    key={o.value}
+                    type="button"
+                    onClick={() => upd("sort_mode", o.value)}
+                    className={`rounded-full border-2 px-3 py-1 ${form.sort_mode === o.value ? "border-candy bg-candy/15" : "border-edge/30"}`}
+                  >
+                    {o.text}
+                  </button>
+                ))}
+              </div>
+              <p className={hint}>인기순: 포스터 있는 테마 먼저 → 예약 클릭·기록 많은 순 → 난이도 높은 순. 직접 순서: 위에서 고른 순서(매장 이름 모음이면 등록순).</p>
                   </p>
                 </>
               )}

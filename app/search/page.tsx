@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ThemeList from "@/components/ThemeList";
-import { getAllThemes, listedBrands } from "@/lib/catalog-server";
+import { getAllThemes, getPopularity, listedBrands } from "@/lib/catalog-server";
 import { listedConditions } from "@/lib/best";
 import { norm, searchThemes } from "@/lib/search";
 import { NOINDEX } from "@/lib/site";
@@ -15,7 +15,7 @@ type Props = { searchParams: { q?: string } };
 export default async function SearchPage({ searchParams }: Props) {
   const q = (searchParams.q ?? "").trim().slice(0, 50);
   const all = await getAllThemes();
-  const hits = q ? searchThemes(all, q, 60) : [];
+  const hits = q ? searchThemes(all, q, 60, await getPopularity()) : [];
   const conditions = listedConditions(all);
   const brands = await listedBrands();
   const k = norm(q);

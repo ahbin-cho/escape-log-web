@@ -20,7 +20,20 @@ export type Spotlight = {
   source: { name: string; url: string };
   checkedAt: string; // YYYY-MM-DD (정보를 확인한 날)
   until: string; // 이 날짜까지 홈에 노출(YYYY-MM-DD)
+  sortMode?: SpotlightSort; // 테마 순서. 없으면 직접 고른 모음은 manual, 매장 이름 모음은 popular
 };
+
+// 테마 순서: 인기순(포스터 먼저 → 인기 → 난이도 → 이름) / 직접 순서(고른 순서·매장 이름이면 등록순) / 최신 등록순
+export type SpotlightSort = "popular" | "manual" | "newest";
+export const SPOTLIGHT_SORTS: { value: SpotlightSort; text: string }[] = [
+  { value: "popular", text: "인기순" },
+  { value: "manual", text: "직접 순서" },
+  { value: "newest", text: "최신 등록순" },
+];
+export function effectiveSort(cafeIncludes: string, sortMode?: string | null): SpotlightSort {
+  if (sortMode === "popular" || sortMode === "manual" || sortMode === "newest") return sortMode;
+  return themeIdList(cafeIncludes) ? "manual" : "popular";
+}
 
 export const SPOTLIGHTS: Spotlight[] = [
   {
@@ -87,6 +100,7 @@ export type SpotlightRow = {
   source_url: string;
   checked_at: string;
   until: string;
+  sort_mode?: string | null; // 열이 아직 없는 DB 도 있어 선택
 };
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -112,6 +126,7 @@ export function spotlightFromRow(r: SpotlightRow): Spotlight {
     source: { name: r.source_name, url: r.source_url },
     checkedAt: r.checked_at,
     until: r.until,
+    sortMode: effectiveSort(r.cafe_includes, r.sort_mode),
   };
 }
 

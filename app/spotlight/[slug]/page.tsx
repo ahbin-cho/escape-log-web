@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SpotlightPage({ params }: Props) {
   const s = await getSpotlight(params.slug);
   if (!s) notFound();
-  const themes = await spotlightThemes(s.cafeIncludes);
+  const themes = await spotlightThemes(s.cafeIncludes, s.sortMode);
   const url = `${SITE_URL}/spotlight/${s.slug}`;
 
   const jsonLd = [

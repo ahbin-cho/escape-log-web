@@ -1,3 +1,4 @@
+import { sortByPopularity } from "@/lib/popularity";
 import type { Metadata } from "next";
 import Link from "next/link";
 import ExploreNav from "@/components/ExploreNav";
@@ -14,6 +15,7 @@ import {
 import {
   decodeParam,
   getAllThemes,
+  getPopularity,
   listedRegions,
   staticParam,
   type ThemeRow,
@@ -43,7 +45,8 @@ async function load(param: string) {
   const condition = slug ? conditionBySlug(slug) : null;
   if (!condition) return null;
   const all = await getAllThemes();
-  const themes = themesForCondition(condition, all);
+  // 포스터 있는 것 → 인기순 → 같으면 이 조건의 순서(무서운 순 등) → 이름
+  const themes = sortByPopularity(themesForCondition(condition, all), await getPopularity(), condition.rank);
   if (themes.length < MIN_BEST_THEMES) return null;
 
   // 지역별 섹션 (REGIONS 순서, 지역을 못 잡은 매장은 맨 뒤)

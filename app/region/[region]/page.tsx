@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { sortGroupsPosterFirst } from "@/lib/ui";
+import { sortGroupsByPopularity } from "@/lib/popularity";
 import { faqLd, padDescription, regionFaq } from "@/lib/seo";
 import Link from "next/link";
 import ExploreNav from "@/components/ExploreNav";
@@ -14,6 +15,7 @@ import { listedConditions } from "@/lib/best";
 import {
   decodeParam,
   getAllThemes,
+  getPopularity,
   listedBrands,
   listedRegions,
   staticParam,
@@ -46,7 +48,8 @@ async function load(param: string) {
     byBrand.set(brand, [...(byBrand.get(brand) ?? []), t]);
   }
   // 포스터를 대부분 못 구한 브랜드(룸즈에이 등)는 아래로, 나머지는 테마 많은 순
-  const sections = sortGroupsPosterFirst([...byBrand.entries()]);
+  // 그 안에서 인기 합이 큰 브랜드 먼저, 브랜드 안 테마는 포스터 → 인기 → 난이도 순
+  const sections = sortGroupsByPopularity(sortGroupsPosterFirst([...byBrand.entries()]), await getPopularity());
   return { region, themes, sections };
 }
 

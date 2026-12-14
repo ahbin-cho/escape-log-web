@@ -1,3 +1,4 @@
+import { sortByPopularity, type Popularity } from "./popularity";
 import type { ThemeRow } from "./catalog-server";
 import { brandOf } from "./cafe";
 import { regionFromText } from "./region";
@@ -59,10 +60,13 @@ function termScore(t: ThemeRow, term: string): number {
   return 0;
 }
 
-export function searchThemes(themes: ThemeRow[], query: string, limit = 30): SearchHit[] {
+// pop 을 주면 맞는 정도가 같은 결과끼리는 포스터 있는 것 → 인기순(lib/popularity)
+export function searchThemes(themes: ThemeRow[], query: string, limit = 30, pop?: Popularity): SearchHit[] {
   const terms = query.trim().split(/\s+/).filter((x) => norm(x));
   if (!terms.length) return [];
   const hits: SearchHit[] = [];
+  const order = pop ? new Map(sortByPopularity(themes, pop).map((t, i) => [t.id, i])) : null;
+  const tieRank = (t: ThemeRow) => order?.get(t.id) ?? 0;
   for (const t of themes) {
     let score = 0;
     let all = true;
@@ -85,6 +89,6 @@ export function searchThemes(themes: ThemeRow[], query: string, limit = 30): Sea
     if (all) hits.push({ theme: t, score });
   }
   return hits
-    .sort((a, b) => b.score - a.score || a.theme.name.localeCompare(b.theme.name, "ko"))
+    .sort((a, b) => b.score - a.score || (pop ? tieRank(a.theme) - tieRank(b.theme) : 0) || a.theme.name.localeCompare(b.theme.name, "ko"))
     .slice(0, limit);
 }

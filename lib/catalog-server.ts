@@ -5,6 +5,7 @@ import { brandOf } from "@/lib/cafe";
 import { normalizeGenre } from "@/lib/genre";
 import { regionFromText, REGIONS, type Region } from "@/lib/region";
 import type { Genre } from "@/lib/store";
+import type { Popularity } from "@/lib/popularity";
 
 // ─────────────────────────────────────────────────────────────
 // 서버 전용 카탈로그 읽기 + 지역/브랜드 묶음.
@@ -132,3 +133,22 @@ export async function popularThemes(
     return [];
   }
 }
+
+// 테마별 인기 지표(리스트 인기순 정렬용). theme_popularity() 가 있으면 그걸, 없으면 popular_themes(30일·상위 20) 로 대신한다.
+// 실패하면 빈 맵 → 정렬은 포스터·난이도·이름 순으로만 된다.
+export const getPopularity = cache(async (): Promise<Popularity> => {
+  const map: Popularity = new Map();
+  try {
+    const { data, error } = await publicClient().rpc("theme_popularity");
+    if (!error && data) {
+      for (const r of data as { theme_id: string; clicks_30: number; clicks_all: number; records: number }[]) {
+        map.set(r.theme_id, { clicks30: Number(r.clicks_30) || 0, clicksAll: Number(r.clicks_all) || 0, records: Number(r.records) || 0 });
+      }
+      return map;
+    }
+  } catch {
+    // 아래 대체로
+  }
+  for (const p of await popularThemes(30, 20)) map.set(p.themeId, { clicks30: p.clicks, clicksAll: p.clicks, records: 0 });
+  return map;
+});

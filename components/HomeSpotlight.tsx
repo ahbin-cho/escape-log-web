@@ -17,7 +17,7 @@ function badgeFor(s: Spotlight, t: SpotlightTheme, i: number): string {
 
 export async function activeSpotlight(): Promise<{ s: Spotlight; themes: SpotlightTheme[] } | null> {
   for (const s of activeSpotlights(await getSpotlights(), kstDate(new Date()))) {
-    const themes = await spotlightThemes(s.cafeIncludes);
+    const themes = await spotlightThemes(s.cafeIncludes, s.sortMode);
     if (themes.length >= 3) return { s, themes };
   }
   return null;
