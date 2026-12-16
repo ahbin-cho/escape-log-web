@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { TONE } from "@/components/PosterTile";
+import { posterThumb } from "@/lib/ui";
 
 // 포스터 한 장(2:3). 공식 포스터가 있으면 그 그림, 없거나 불러오지 못하면 '직접 만든 표지'.
 // 사이트 안에서만 쓴다(인스타 카드에는 매장 포스터를 쓰지 않는다).
@@ -40,6 +41,7 @@ export default function Poster({
   compact?: boolean;
 }) {
   const [broken, setBroken] = useState(false);
+  const [original, setOriginal] = useState(false); // 줄인 그림을 못 받으면 매장 원본으로 한 번 더
   // 화면에 가까워졌을 때만 그림을 불러오고(스크롤 따라 하나씩), 다 받으면 살짝 나타나게 한다.
   // 브라우저 기본 loading="lazy" 는 화면 아래 수천 px 까지 미리 받아 버려 한꺼번에 뜨는 것처럼 보였다.
   const box = useRef<HTMLSpanElement>(null);
@@ -62,6 +64,7 @@ export default function Poster({
     return () => io.disconnect();
   }, [near]);
   const url = (src ?? "").trim(); // 빈칸·줄바꿈만 든 주소는 없는 것으로 본다
+  const thumb = posterThumb(url, compact ? 200 : 480);
   const g = genre ?? "기타";
   const t = TONE[g] ?? TONE["기타"];
   const motif = MOTIF[g] ?? KEYHOLE;
@@ -75,13 +78,13 @@ export default function Poster({
         // eslint-disable-next-line @next/next/no-img-element
         near ? (
           <img
-            src={url}
+            src={original ? url : thumb}
             alt={`${name} 포스터`}
             loading="lazy"
             decoding="async"
             referrerPolicy="no-referrer"
             onLoad={() => setLoaded(true)}
-            onError={() => setBroken(true)}
+            onError={() => (original || thumb === url ? setBroken(true) : setOriginal(true))}
             className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${loaded ? "opacity-100" : "opacity-0"}`}
           />
         ) : null

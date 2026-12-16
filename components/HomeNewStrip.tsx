@@ -28,7 +28,7 @@ export default async function HomeNewStrip() {
           NEW · 방탈깍노트에 새로 들어온 테마
         </p>
         <h2 id="home-newstrip" className="mt-3 text-2xl leading-snug sm:text-3xl [word-break:keep-all]">
-          이번 주 새로 담은 방, 먼저 구경해요
+          최근 새로 담은 방, 먼저 구경해요
         </h2>
       </div>
 

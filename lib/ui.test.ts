@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { posterFirst, posterSrc, sortGroupsPosterFirst } from "./ui";
+import { posterFirst, posterSrc, posterThumb, sortGroupsPosterFirst } from "./ui";
 
 const t = (id: string, poster = "") => ({ id, poster_url: poster });
 const P = "https://example.com/p.jpg";
@@ -29,5 +29,20 @@ describe("posterSrc", () => {
     );
     expect(posterSrc("  ")).toBeNull();
     expect(posterSrc(null)).toBeNull();
+  });
+});
+
+describe("posterThumb", () => {
+  const u = encodeURIComponent("https://a.com/p 1.jpg?v=2&x=3");
+  it("https 포스터는 우리 서버에서 줄인 그림으로 받는다", () => {
+    expect(posterThumb("https://a.com/p 1.jpg?v=2&x=3", 480)).toBe(`/api/poster-img?u=${u}&w=480`);
+  });
+  it("이미 우리 서버를 거치는 주소에는 너비만 붙인다", () => {
+    expect(posterThumb(posterSrc("http://a.com/p.png")!, 200)).toBe(
+      `/api/poster-img?u=${encodeURIComponent("http://a.com/p.png")}&w=200`
+    );
+  });
+  it("그 밖의 주소는 그대로 둔다", () => {
+    expect(posterThumb("/mascot.png", 200)).toBe("/mascot.png");
   });
 });

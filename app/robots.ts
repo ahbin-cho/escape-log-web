@@ -6,7 +6,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
+        // 포스터는 /api/poster-img 로 줄여서 나간다 → 이 주소만 열어 둬야 구글이 테마 페이지를 그릴 때 포스터가 보인다
+        allow: ["/", "/api/poster-img"],
         // 관리자·API·인증 콜백은 크롤 자체를 차단.
         // 기록 쓰기·로그인·내 기록 화면도 크롤을 막는다(2026-11-19 서치 콘솔: 테마 상세마다 있는 "/new?theme=…" 링크 800여 개를
         // 구글이 하나씩 따라가 'NOINDEX 로 제외' 87건 + '발견됨 - 색인 안 됨' 수백 건이 쌓였다 → 테마 페이지에 쓸 크롤 예산을 뺏긴다).

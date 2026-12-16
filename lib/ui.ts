@@ -23,6 +23,15 @@ export function posterSrc(url: string | null | undefined): string | null {
   return null;
 }
 
+// 화면에 보이는 포스터는 줄인 그림으로 받는다. 매장 원본은 한 장에 3~12MB 인 것도 있다(2026-12-16 측정).
+// 너비는 이 두 개만 만든다: 목록의 작은 썸네일 200, 카드·테마 상세 480(고해상도 화면 기준).
+export const POSTER_WIDTHS = [200, 480] as const;
+export function posterThumb(src: string, w: (typeof POSTER_WIDTHS)[number]): string {
+  if (src.startsWith("/api/poster-img?")) return `${src}&w=${w}`;
+  if (/^https:\/\//.test(src)) return `/api/poster-img?u=${encodeURIComponent(src)}&w=${w}`;
+  return src;
+}
+
 // 포스터가 있는 테마를 앞으로(순서는 그대로 유지). 포스터를 못 구한 테마가 위에 몰려 있으면 목록이 비어 보인다(운영자 요청 2026-11-20).
 export function posterFirst<T extends { poster_url?: string | null }>(list: T[]): T[] {
   return [...list.filter((t) => posterSrc(t.poster_url)), ...list.filter((t) => !posterSrc(t.poster_url))];
