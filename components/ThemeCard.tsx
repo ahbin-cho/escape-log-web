@@ -23,7 +23,7 @@ export default function ThemeCard({
     .join(" · ");
 
   return (
-    <Link href={`/theme/${theme.id}?from=card`} className="group block min-w-0">
+    <Link href={`/theme/${theme.id}#from=card`} className="group block min-w-0">
       <Poster src={posterSrc(theme.posterUrl)} name={theme.name} genre={theme.genre} />
       <h3 className="mt-2 truncate text-sm font-extrabold group-hover:underline">{theme.name}</h3>
       <span className="mt-0.5 block truncate text-xs text-cream/60">

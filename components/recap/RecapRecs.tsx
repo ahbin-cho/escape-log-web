@@ -14,7 +14,7 @@ import { ANYWHERE } from "@/lib/recap/data";
 import s from "./recap.module.css";
 
 // 영수증 아래 추천. 결과 화면을 길게 늘이지 않게 한 줄짜리 카드로 3개 + 단골 브랜드 2개.
-// 누르면 테마 상세(?from=recap) → 예약 클릭이 'recap' 으로 집계된다.
+// 누르면 테마 상세(#from=recap) → 예약 클릭이 'recap' 으로 집계된다.
 // 카드마다 다음 예약 오픈(있으면), 맨 아래는 테마 찾기(지역·브랜드·조건)로 잇는 칩.
 export default function RecapRecs({
   catalog,
@@ -134,7 +134,7 @@ function Row({ rec, rank, reason }: { rec: QuizRec; rank?: number; reason?: stri
   return (
     <li>
       <Link
-        href={`/theme/${rec.id}?from=recap`}
+        href={`/theme/${rec.id}#from=recap`}
         className="rough flex items-center gap-3 rounded-2xl border-[2px] border-edge bg-panel p-2.5 shadow-[3px_3px_0_0_#1D1D1D] transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_0_#1D1D1D]"
       >
         <div className="relative w-[62px] shrink-0">

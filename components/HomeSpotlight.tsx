@@ -27,6 +27,7 @@ export default async function HomeSpotlight() {
   const hit = await activeSpotlight();
   if (!hit) return null;
   const { s, themes } = hit;
+  const others = activeSpotlights(await getSpotlights(), kstDate(new Date())).filter((x) => x.slug !== s.slug);
   const list = [...themes.filter((t) => t.poster_url), ...themes.filter((t) => !t.poster_url)];
 
   return (
@@ -45,7 +46,7 @@ export default async function HomeSpotlight() {
       <ul className="no-scrollbar flex gap-3 overflow-x-auto px-5 pb-1 sm:px-7">
         {list.map((t, i) => (
           <li key={t.id} className="w-[132px] shrink-0 sm:w-[150px]">
-            <Link href={`/theme/${t.id}?from=spotlight`} className="group block">
+            <Link href={`/theme/${t.id}#from=home-spotlight`} className="group block">
               <span className="relative block transition duration-300 group-hover:-translate-y-0.5">
                 <Poster src={posterSrc(t.poster_url)} name={t.name} genre={t.genre} rounded="rounded-lg" />
                 <span className="absolute left-2 top-2 rounded bg-candy px-1.5 py-0.5 text-[10px] font-extrabold text-edge">
@@ -70,6 +71,18 @@ export default async function HomeSpotlight() {
         >
           {s.name} 모아 보기 →
         </Link>
+      </div>
+      <div className="no-scrollbar flex items-center gap-2 overflow-x-auto border-t border-ink/15 px-5 py-3.5 sm:px-7">
+        <span className="shrink-0 text-[11px] font-extrabold tracking-wider text-ink/45">지금 화제</span>
+        {[...others.map((x) => ({ href: `/spotlight/${x.slug}`, label: x.name })), { href: "/immersive", label: "🎭 배우가 있는 방" }].map((x) => (
+          <Link
+            key={x.href}
+            href={x.href}
+            className="shrink-0 rounded-full border border-ink/25 px-3 py-1 text-[13px] font-extrabold transition hover:border-candy hover:text-candy"
+          >
+            {x.label} →
+          </Link>
+        ))}
       </div>
     </section>
   );

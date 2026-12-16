@@ -46,13 +46,13 @@ export default async function HomeBrands() {
         </Link>
       </div>
 
-      <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+      <ul className="no-scrollbar -mx-1 flex gap-2.5 overflow-x-auto px-1 pb-1">
         {brands.map((b) => {
           const shown = b.list.slice(0, 3);
           return (
-            <li key={b.key}>
+            <li key={b.key} className="w-[152px] shrink-0">
               <Link
-                href={`/cafe/${b.key}?from=home-brand`}
+                href={`/cafe/${b.key}#from=home-brand`}
                 className="group block h-full rounded-2xl bg-panel p-3 transition hover:bg-candy/10 active:scale-[0.98]"
               >
                 <span className="relative block h-[92px]" aria-hidden>

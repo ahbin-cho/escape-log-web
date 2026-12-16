@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { publicClient } from "@/lib/supabase/public";
 import { normalizeGenre } from "@/lib/genre";
-import { SPOTLIGHTS, effectiveSort, spotlightFromRow, themeIdList, type Spotlight, type SpotlightRow } from "@/lib/spotlight";
+import { RETIRED_SPOTLIGHTS, SPOTLIGHTS, effectiveSort, spotlightFromRow, themeIdList, type Spotlight, type SpotlightRow } from "@/lib/spotlight";
 import { getPopularity } from "@/lib/catalog-server";
 import { sortByPopularity } from "@/lib/popularity";
 
@@ -14,7 +14,7 @@ export const getSpotlights = cache(async (): Promise<Spotlight[]> => {
       .select("*")
       .order("created_at", { ascending: false });
     if (error || !data) return SPOTLIGHTS;
-    return (data as SpotlightRow[]).map(spotlightFromRow);
+    return (data as SpotlightRow[]).filter((r) => !(r.slug in RETIRED_SPOTLIGHTS)).map(spotlightFromRow);
   } catch {
     return SPOTLIGHTS;
   }

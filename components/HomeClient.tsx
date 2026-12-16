@@ -6,15 +6,13 @@ import { getRecords,
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import ImportBanner from "@/components/ImportBanner";
 import FeedPreview from "@/components/FeedPreview";
-import LoggedOutCTA from "@/components/LoggedOutCTA";
 import LoggedInHero from "@/components/LoggedInHero";
 import HomeSearchBar from "@/components/HomeSearchBar";
-import HomeRegionThemes from "@/components/HomeRegionThemes";
 import HomeDiary from "@/components/HomeDiary";
 
-// 홈의 브라우저 쪽 화면. discover(조건별·팀 궁합 진입)는 서버에서 그려 넘겨받아
+// 홈의 브라우저 쪽 화면. discover(찾기 구역들)·brands 는 서버에서 그려 넘겨받아
 // 검색엔진이 받는 HTML 에도 들어가게 한다.
-export default function HomeClient({ discover }: { discover: ReactNode }) {
+export default function HomeClient({ discover, brands }: { discover: ReactNode; brands: ReactNode }) {
   const [records, setRecords] = useState<EscapeRecord[]>([]);
   const [ready, setReady] = useState(false);
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
@@ -44,19 +42,15 @@ export default function HomeClient({ discover }: { discover: ReactNode }) {
 
 
   return (
-    <div className="space-y-6 sm:space-y-7">
-      {/* 검색은 첫 화면 맨 위에: 찾는 방이 있는 사람은 바로 찾게 */}
+    <div className="space-y-8 sm:space-y-10">
+      {/* 제목(h1)과 검색은 첫 화면 맨 위에: 찾는 방이 있는 사람은 바로 찾게 */}
       <HomeSearchBar />
-      <LoggedOutCTA />
       {loggedIn === true && <LoggedInHero records={records} />}
       {discover}
-      <HomeRegionThemes />
-      {/* 홈 배너는 '이번 주 많이 찾는 방' 옆 구좌(HomeSlot)로 옮김(2026-12-08) */}
       <ImportBanner />
-
       <FeedPreview />
-
       <HomeDiary records={records} ready={ready} />
+      {brands}
     </div>
   );
 }

@@ -6,6 +6,8 @@ import { cleanTeaser, teaserPreview } from "@/lib/home-picks";
 import { ageLimit, isSoftOpen } from "@/lib/age";
 import { publicClient } from "@/lib/supabase/public";
 import { regionFromText } from "@/lib/region";
+import { areaHref, areaOf, listedAreas } from "@/lib/area";
+import { getSpotlights } from "@/lib/spotlight-server";
 import { isEnded, untilLabel } from "@/lib/immersive";
 import { brandOf } from "@/lib/cafe";
 import BookingOpen from "@/components/BookingOpen";
@@ -168,15 +170,22 @@ export default async function ThemePage({
   const tags = (t.tags ?? []).filter((x) => x !== t.genre && !/미만.*불가|19\s*금|가\s*오픈/.test(x));
 
   // 목록 페이지(지역·브랜드)가 실제로 있을 때만 그쪽으로 링크
-  const [regions, brands, all] = await Promise.all([
+  const [regions, brands, all, spots] = await Promise.all([
     listedRegions(),
     listedBrands(),
     getAllThemes(),
+    getSpotlights(),
   ]);
   const regionHref =
     region && regions.some((r) => r.key === region)
       ? `/region/${region}`
       : "/region";
+  // 동네(홍대·강남…) 페이지가 있으면 경로에 한 칸 더
+  const areaHit = areaOf(t.cafe);
+  const area =
+    areaHit && listedAreas(all).some((x) => x.area.key === areaHit.key)
+      ? { name: `${areaHit.name} 방탈출`, href: areaHref(areaHit, new Set(spots.map((s) => s.slug))) }
+      : null;
   const brand = brandOf(t.cafe);
   const brandHref = brands.some((b) => b.key === brand)
     ? `/cafe/${brand}`
@@ -232,7 +241,8 @@ export default async function ThemePage({
         name: `${region ?? "지역별"} 방탈출`,
         item: `${SITE_URL}${regionHref}`,
       },
-      { "@type": "ListItem", position: 3, name: t.name },
+      ...(area ? [{ "@type": "ListItem", position: 3, name: area.name, item: `${SITE_URL}${encodeURI(area.href)}` }] : []),
+      { "@type": "ListItem", position: area ? 4 : 3, name: t.name },
     ],
   };
 
@@ -284,6 +294,14 @@ export default async function ThemePage({
         <Link href={regionHref} className="hover:text-cream">
           {region ? `${region} 방탈출` : "지역별 방탈출"}
         </Link>
+        {area && (
+          <>
+            <span aria-hidden>·</span>
+            <Link href={area.href} className="hover:text-cream">
+              {area.name}
+            </Link>
+          </>
+        )}
         {brandHref && (
           <>
             <span aria-hidden>·</span>

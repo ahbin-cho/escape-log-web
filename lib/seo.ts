@@ -81,7 +81,7 @@ export function regionFaq(region: string, themes: ThemeRow[]): Faq[] {
   if (easy >= 3)
     out.push({
       q: `${region}에서 처음 가기 좋은 방탈출이 있나요?`,
-      a: `난이도 2/5 이하로 표기된 테마가 ${easy}개 있어요. 표에서 난이도를 보고 고르고, 예약 전에 매장 공식 페이지에서 인원과 시간을 확인하세요.`,
+      a: `난이도 2/5 이하로 표기된 테마가 ${easy}개 있어요. 난이도를 보고 고르고, 예약 전에 매장 공식 페이지에서 인원과 시간을 확인하세요.`,
     });
   if (big >= 3)
     out.push({

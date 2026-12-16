@@ -1,3 +1,4 @@
+import { baseSource } from "./reserve-source";
 import { QUIZ_TYPES } from "./quiz/types";
 import type { TypeId } from "./quiz/slots";
 
@@ -79,7 +80,7 @@ export function buildBrandReport(rows: ClickRow[]): BrandReport {
   for (const r of rows) {
     bump(themes, r.theme_name);
     bump(branches, r.cafe);
-    bump(sources, r.source);
+    bump(sources, baseSource(r.source));
     bump(days, WEEKDAYS[weekdayKst(r.created_at)]);
     if (r.type_id) {
       typed++;

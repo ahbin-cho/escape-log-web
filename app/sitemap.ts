@@ -7,6 +7,7 @@ import {
 } from "@/lib/catalog-server";
 import { listedConditions } from "@/lib/best";
 import { getSpotlights } from "@/lib/spotlight-server";
+import { areaRedirect, listedAreas } from "@/lib/area";
 
 // 1시간마다 사이트맵 재생성 (새 테마가 색인 대상에 자동 편입되도록)
 export const revalidate = 3600;
@@ -59,8 +60,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "weekly" as const,
     priority: 0.6,
   }));
+  const slugs = new Set(spotlights.map((s) => s.slug));
   const listingEntries: MetadataRoute.Sitemap = [
     ...regions.map((r) => `/region/${encodeURIComponent(r.key)}`),
+    // 동네 페이지(모음 페이지로 넘기는 동네는 아래 spotlight 주소로 실린다)
+    ...listedAreas(all)
+      .filter((x) => !areaRedirect(x.area, slugs))
+      .map((x) => `/region/${encodeURIComponent(x.area.key)}`),
     ...brands.map((b) => `/cafe/${encodeURIComponent(b.key)}`),
     ...listedConditions(all).map(
       (x) => `/best/${encodeURIComponent(x.condition.slug)}`

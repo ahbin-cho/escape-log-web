@@ -11,10 +11,12 @@ describe("llms.txt", () => {
   it("숫자는 목록에서 세고, 한글 주소는 인코딩한다(대기실 안내용 항목은 세지 않는다)", () => {
     const txt = llmsTxt({
       themes: [t({}), t({ id: "b", name: "WELCOME (대기실 컨텐츠, 현장 안내)" })],
-      regions: [{ key: "서울", count: 1 }], brands: [{ key: "키이스케이프", count: 1 }], conditions: [], updated: "2026-11-19",
+      regions: [{ key: "서울", count: 1 }], areas: [{ name: "홍대", href: "/region/홍대", count: 93 }],
+      brands: [{ key: "키이스케이프", count: 1 }], conditions: [], updated: "2026-11-19",
     });
     expect(txt).toContain("방탈출 테마 1개");
     expect(txt).toContain("/region/%EC%84%9C%EC%9A%B8): 테마 1개");
+    expect(txt).toContain("/region/%ED%99%8D%EB%8C%80): 테마 93개");
     expect(txt).toContain("/theme/{id}");
   });
   it("전체 목록: 없는 값은 건너뛰고 '명'이 겹치지 않는다", () => {

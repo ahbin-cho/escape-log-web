@@ -119,7 +119,7 @@ export default function TeamPicks({ members }: { members: MateTaste[] }) {
                     </p>
                   </div>
                   <Link
-                    href={`/theme/${t.id}?from=recommend`}
+                    href={`/theme/${t.id}#from=recommend`}
                     className="shrink-0 rounded-lg border-2 border-edge bg-candy px-2.5 py-1 text-xs font-extrabold text-edge"
                   >
                     보기 →

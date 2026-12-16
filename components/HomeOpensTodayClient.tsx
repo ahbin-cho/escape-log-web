@@ -17,6 +17,8 @@ export type OpenCafe = {
   reserve: { url: string; themeId: string; themeName: string } | null;
 };
 
+const SHOWN = 3;
+
 type Item = { c: OpenCafe; o: TodayOpening };
 type Slot = { minutes: number; label: string; opened: boolean; items: Item[] };
 
@@ -37,6 +39,7 @@ export default function HomeOpensTodayClient({ cafes }: { cafes: OpenCafe[] }) {
   const [now, setNow] = useState<Date | null>(null);
   const [pick, setPick] = useState<number | null>(null);
   const [area, setArea] = useState<string | null>(null);
+  const [all, setAll] = useState(false); // 처음엔 곧 열리는 3곳만, "모두 보기"를 누르면 동네·시각으로 고르기
   useEffect(() => {
     setNow(new Date());
     const id = setInterval(() => setNow(new Date()), 30_000);
@@ -81,6 +84,7 @@ export default function HomeOpensTodayClient({ cafes }: { cafes: OpenCafe[] }) {
   const active = slots.find((s) => s.minutes === pick) ?? busiest;
   const next = upcoming[0];
   const nowMin = kstMinutes(now);
+  const soonest = slots.flatMap((s) => s.items).slice(0, SHOWN);
 
   return (
     <section aria-labelledby="home-opens" className="space-y-3">
@@ -95,6 +99,58 @@ export default function HomeOpensTodayClient({ cafes }: { cafes: OpenCafe[] }) {
         )}
       </div>
 
+      {!all && (
+        <>
+          <ul className="divide-y divide-line border-y border-line">
+            {soonest.map(({ c, o }) => {
+              const t = c.themes[0];
+              return (
+                <li key={c.cafe} className="flex items-center gap-3 py-2.5">
+                  <Link href={`/cafe/${c.brand}#from=home-opens`} className="flex min-w-0 flex-1 items-center gap-3">
+                    <span className="block w-11 shrink-0">
+                      {t && <Poster src={posterSrc(t.poster)} name={t.name} genre={t.genre} rounded="rounded-md" compact />}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13px] font-extrabold text-[#D9772B]">
+                        {o.label}
+                        {o.opened ? " 열림" : ""}
+                      </span>
+                      <span className="block truncate text-sm font-extrabold">{c.cafe}</span>
+                      <span className="block truncate text-xs font-bold text-cream/55">
+                        {md(o.date)} 예약분 오픈 · 테마 {c.count}개
+                      </span>
+                    </span>
+                  </Link>
+                  {c.reserve && (
+                    <ReserveLink
+                      href={c.reserve.url}
+                      themeId={c.reserve.themeId}
+                      themeName={c.reserve.themeName}
+                      cafe={c.cafe}
+                      source="home-opens"
+                      className="shrink-0 rounded-lg border-2 border-edge bg-panel px-3 py-1.5 text-[13px] font-extrabold transition hover:bg-candy"
+                    >
+                      예약 ↗
+                    </ReserveLink>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {today.length > SHOWN && (
+            <button
+              type="button"
+              onClick={() => setAll(true)}
+              className="block w-full rounded-xl border-2 border-edge/20 bg-panel px-4 py-2.5 text-center text-sm font-extrabold transition hover:border-edge active:scale-[0.99]"
+            >
+              오늘 열리는 {today.length}곳 모두 보기 →
+            </button>
+          )}
+        </>
+      )}
+
+      {all && (
+        <>
       {areas.length > 1 && (
         <ul className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1" aria-label="지역">
           {[["전체", today.length] as const, ...areas].map(([k, n]) => {
@@ -148,7 +204,7 @@ export default function HomeOpensTodayClient({ cafes }: { cafes: OpenCafe[] }) {
           const t = c.themes[0];
           return (
             <li key={c.cafe} className="w-[124px] shrink-0 sm:w-[140px]">
-              <Link href={`/cafe/${c.brand}?from=home-opens`} className="group block">
+              <Link href={`/cafe/${c.brand}#from=home-opens`} className="group block">
                 <span className="relative block transition duration-300 group-hover:-translate-y-0.5">
                   {t && <Poster src={posterSrc(t.poster)} name={t.name} genre={t.genre} rounded="rounded-lg" />}
                   <span className="absolute left-1.5 top-1.5 rounded-md border-2 border-edge bg-panel px-1.5 py-0.5 text-[11px] font-extrabold">
@@ -166,7 +222,7 @@ export default function HomeOpensTodayClient({ cafes }: { cafes: OpenCafe[] }) {
                   themeId={c.reserve.themeId}
                   themeName={c.reserve.themeName}
                   cafe={c.cafe}
-                  source="home"
+                  source="home-opens"
                   className="mt-0.5 inline-block text-[11px] font-extrabold text-[#D9772B] hover:underline"
                 >
                   예약 페이지 ↗
@@ -190,6 +246,8 @@ export default function HomeOpensTodayClient({ cafes }: { cafes: OpenCafe[] }) {
           테마 찾기 →
         </Link>
       </div>
+        </>
+      )}
     </section>
   );
 }

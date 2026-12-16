@@ -195,7 +195,7 @@ function Group({ id, act, title, rows }: { id: string; act: string; title: strin
               <li key={t.id} className="ticket relative rounded-2xl border-2 border-edge bg-panel shadow-cute">
                 <div className="flex">
                   {/* 표 꼭지: 포스터 */}
-                  <Link href={`/theme/${t.id}?from=immersive`} className="block w-[96px] shrink-0 p-3 pr-2.5 sm:w-32">
+                  <Link href={`/theme/${t.id}#from=immersive`} className="block w-[96px] shrink-0 p-3 pr-2.5 sm:w-32">
                     <Poster src={posterSrc(t.poster_url)} name={t.name} genre={t.genre} />
                     <span className="mt-2 block text-center text-[10px] font-extrabold tracking-[0.15em] text-cream/50">
                       No.{String(i + 1).padStart(2, "0")}
@@ -206,7 +206,7 @@ function Group({ id, act, title, rows }: { id: string; act: string; title: strin
                       {region ? `${region} · ` : ""}
                       {t.cafe}
                     </p>
-                    <Link href={`/theme/${t.id}?from=immersive`} className="mt-0.5 block text-[18px] font-extrabold leading-snug hover:underline [word-break:keep-all]">
+                    <Link href={`/theme/${t.id}#from=immersive`} className="mt-0.5 block text-[18px] font-extrabold leading-snug hover:underline [word-break:keep-all]">
                       {t.name}
                     </Link>
                     <p className="mt-2 flex flex-wrap gap-1.5 text-xs font-bold">

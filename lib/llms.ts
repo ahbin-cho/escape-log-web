@@ -12,6 +12,7 @@ const url = (path: string) => `${SITE_URL}${encodeURI(path)}`; // 한글·공백
 export function llmsTxt(o: {
   themes: ThemeRow[];
   regions: { key: string; count: number }[];
+  areas?: { name: string; href: string; count: number }[]; // 동네(홍대·강남…)
   brands: { key: string; count: number }[];
   conditions: { condition: BestCondition; count: number }[];
   updated: string; // YYYY-MM-DD
@@ -42,6 +43,9 @@ export function llmsTxt(o: {
     "",
     `- [지역별 방탈출 전체](${url("/region")})`,
     ...o.regions.map((r) => `- [${r.key} 방탈출](${url(`/region/${r.key}`)}): 테마 ${r.count}개`),
+    ...(o.areas?.length
+      ? ["", "## 동네별 방탈출", "", ...o.areas.map((a) => `- [${a.name} 방탈출 추천](${url(a.href)}): 테마 ${a.count}개`)]
+      : []),
     "",
     "## 조건별 추천 목록",
     "",

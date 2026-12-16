@@ -5,18 +5,23 @@ import { useEffect, useState } from "react";
 import {
   adminBrandClickStats,
   adminClickStats,
+  adminSourceClickStats,
   type BrandClickStat,
   type ClickStat,
+  type SourceClickStat,
 } from "@/lib/admin";
+import { SOURCE_LABEL, type ReserveSource } from "@/lib/reserve-source";
 
 // 예약 버튼 클릭 집계. 제휴 제안 때 "예약 페이지로 N명 보냄" 근거로 쓴다.
 export default function AdminClicksPage() {
   const [stats, setStats] = useState<ClickStat[] | null | undefined>(undefined);
 
+  const [sources, setSources] = useState<SourceClickStat[]>([]);
   const [brands, setBrands] = useState<BrandClickStat[]>([]);
 
   useEffect(() => {
     adminClickStats().then(setStats);
+    adminSourceClickStats().then((s) => setSources(s ?? []));
     adminBrandClickStats().then((b) => setBrands(b ?? []));
   }, []);
 
@@ -42,6 +47,16 @@ export default function AdminClicksPage() {
 
   return (
     <div className="space-y-8">
+      {sources.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-lg font-extrabold">어디서 눌렀나 (홈 구역별)</h2>
+          <Table
+            head={["처음 누른 곳", "최근 30일", "누적"]}
+            rows={sources.map((s) => [SOURCE_LABEL[s.source as ReserveSource] ?? s.source, s.last30, s.total])}
+          />
+        </section>
+      )}
+
       <section className="space-y-3">
         <h2 className="text-lg font-extrabold">브랜드별 예약 클릭</h2>
         <Table

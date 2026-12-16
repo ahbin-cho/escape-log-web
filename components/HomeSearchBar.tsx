@@ -21,6 +21,7 @@ export default function HomeSearchBar() {
   const chips = fromDb.length ? fromDb : DEFAULT_CHIPS;
   return (
     <div className="space-y-2.5">
+      <h1 className="pb-1 text-[26px] leading-tight sm:text-4xl">방탈출, 어디로 갈까?</h1>
       <form
         action="/search"
         onSubmit={(e) => {

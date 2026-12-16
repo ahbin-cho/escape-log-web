@@ -32,7 +32,7 @@ export default function RecommendCard({
     <div className="flex flex-col gap-3 rounded-[14px] border border-line bg-white p-4">
       <div className="flex gap-3.5">
         <Link
-          href={`/theme/${rec.id}?from=recommend`}
+          href={`/theme/${rec.id}#from=recommend`}
           className="block w-[88px] shrink-0"
           tabIndex={-1}
           aria-hidden
@@ -103,7 +103,7 @@ export default function RecommendCard({
       </div>
 
       <Link
-        href={`/theme/${rec.id}?from=recommend`}
+        href={`/theme/${rec.id}#from=recommend`}
         className="rough mt-auto rounded-xl bg-candy px-4 py-3 text-center text-sm font-extrabold text-[#1D1D1D] transition active:scale-[0.98] border-[2px] border-[#1D1D1D] shadow-[3px_3px_0_0_#1D1D1D]"
       >
         자세히 보고 예약하기

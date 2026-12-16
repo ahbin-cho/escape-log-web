@@ -27,11 +27,11 @@ export default function ThemeList({
 }: {
   themes: Item[];
   mode?: "grid" | "list";
-  from?: string; // 예약 집계용 출처(?from=)
+  from?: string; // 예약 집계용 출처(#from=)
   /** 포스터 카드로 보여 줄 개수. 넘는 테마는 접힌 글 목록으로(링크는 HTML 에 그대로 남는다). 페이지 무게를 줄이려고 넣었다(2026-11-19) */
   limit?: number;
 }) {
-  const href = (id: string) => `/theme/${id}${from ? `?from=${from}` : ""}`;
+  const href = (id: string) => `/theme/${id}${from ? `#from=${from}` : ""}`;
 
   if (mode === "list") {
     return (

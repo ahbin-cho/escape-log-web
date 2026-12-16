@@ -198,6 +198,22 @@ export async function adminBrandClickStats(): Promise<BrandClickStat[] | null> {
   ).map((r) => ({ brand: r.brand, last30: r.clicks_30d, total: r.clicks_total }));
 }
 
+export type SourceClickStat = { source: string; last30: number; total: number };
+
+// 어디서 눌렀나(홈 구역별 비교). 집계 뷰를 아직 안 만들었으면 null.
+export async function adminSourceClickStats(): Promise<SourceClickStat[] | null> {
+  const { data, error } = await createClient()
+    .from("reservation_click_source_stats")
+    .select("source,clicks_30d,clicks_total")
+    .order("clicks_30d", { ascending: false });
+  if (error || !data) return null;
+  return (data as { source: string; clicks_30d: number; clicks_total: number }[]).map((r) => ({
+    source: r.source,
+    last30: r.clicks_30d,
+    total: r.clicks_total,
+  }));
+}
+
 export async function adminClickStats(): Promise<ClickStat[] | null> {
   const supabase = createClient();
   const { data, error } = await supabase

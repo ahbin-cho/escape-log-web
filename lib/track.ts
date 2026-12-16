@@ -6,12 +6,11 @@ import {
   type Attribution,
   type AttributionEvent,
 } from "./attribution";
+import { carriedSource, clickAttempts, parseFrom, sourceFromLocation, type Carried, type ReserveSource } from "./reserve-source";
 
 // 예약 버튼 클릭 집계. 제휴 제안 때 "예약 페이지로 N명 보냄" 근거로 쓴다.
 // 실패해도 사용자 동작(예약 페이지 이동)을 막지 않도록 조용히 무시.
 // 취향 찾기를 한 사람이면 유형 ID도 함께 남긴다(매장 리포트의 손님 유형 분포).
-export type ReserveSource = "theme" | "card" | "recommend" | "home" | "recap";
-
 export function trackReserveClick(click: {
   themeId?: string;
   themeName: string;
@@ -29,22 +28,47 @@ export function trackReserveClick(click: {
       theme_id: isUuid ? click.themeId : null,
       theme_name: click.themeName.slice(0, 200),
       cafe: click.cafe.slice(0, 200),
-      source: click.source,
     };
-    const typeId = savedTypeId();
+    const tries = clickAttempts(click.source, savedTypeId());
     const table = () => createClient().from("reservation_clicks");
-    void table()
-      .insert({ ...row, ...(typeId ? { type_id: typeId } : {}) })
-      .then(
-        ({ error }) => {
-          // DB 에 type_id 열을 아직 안 만들었으면 실패한다 → 유형 없이 다시 기록(클릭은 잃지 않게)
-          if (error && typeId) void table().insert(row).then(() => {}, () => {});
-        },
-        () => {}
-      );
+    // DB 에 새 출처 값·type_id 열이 아직 없으면 실패한다 → 예전 값으로 다시 기록(클릭은 잃지 않게)
+    const send = (i: number): void => {
+      if (i >= tries.length) return;
+      void table()
+        .insert({ ...row, ...tries[i] })
+        .then(({ error }) => error && send(i + 1), () => {});
+    };
+    send(0);
   } catch {
     // 집계 실패는 무시
   }
+}
+
+// 홈의 브랜드·조건·동네 구역 → 목록 페이지(#from=home-brand) → 테마. 목록에서 누른 테마 하나에만 구역을 이어 준다.
+const CARRY_KEY = "escapelog:from";
+
+export function carrySource(e: MouseEvent): void {
+  try {
+    const from = parseFrom("", window.location.hash);
+    if (!from?.startsWith("home-") || window.location.pathname.startsWith("/theme/")) return;
+    const a = (e.target as Element | null)?.closest?.("a");
+    if (!a || a.origin !== window.location.origin || !a.pathname.startsWith("/theme/")) return;
+    window.sessionStorage.setItem(CARRY_KEY, JSON.stringify({ path: a.pathname, from } satisfies Carried));
+  } catch {
+    // 집계 실패는 무시
+  }
+}
+
+// 지금 페이지에서 예약을 누르면 남길 출처
+export function currentSource(fallback: ReserveSource): ReserveSource {
+  try {
+    const raw = window.sessionStorage.getItem(CARRY_KEY);
+    const carried = raw ? carriedSource(JSON.parse(raw) as Carried, window.location.pathname) : null;
+    if (carried) return carried;
+  } catch {
+    // 아래에서 주소로 판단
+  }
+  return sourceFromLocation(window.location.search, window.location.hash, fallback);
 }
 
 const TYPE_ID_RE = /^(thrill|brain|story|explore)-(rush|analyze|savor|team)$/;

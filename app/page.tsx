@@ -1,30 +1,43 @@
+import type { Metadata } from "next";
 import HomeClient from "@/components/HomeClient";
+import HomeAreas from "@/components/HomeAreas";
 import HomeDiscover from "@/components/HomeDiscover";
-import { HomeMystery, HomeNewAndHot } from "@/components/HomeFresh";
+import { HomeHot, HomeSeason } from "@/components/HomeFresh";
 import HomeNewStrip from "@/components/HomeNewStrip";
 import HomeBrands from "@/components/HomeBrands";
 import HomeOpensToday from "@/components/HomeOpensToday";
+import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
 
-// 홈: 서버에서 그리는 영역(미스터리 방 · 조건별 · 인기/신규) + 브라우저 쪽 홈 화면.
-// "오늘의" 방과 새 테마·인기 순위가 배포 없이도 바뀌도록 1시간마다 다시 만든다.
+// 홈: 서버에서 그리는 찾기 구역 + 브라우저 쪽 홈 화면.
+// 새 테마·인기 순위가 배포 없이도 바뀌도록 1시간마다 다시 만든다.
 export const revalidate = 3600;
 
+// 검색에서 찾는 말(추천·지역)을 앞에, 기록장은 뒤에(운영자 결정 2026-12-16)
+const title = `방탈출 추천·지역별 테마 찾기, 방탈출 기록장 | ${SITE_NAME}`;
+const description =
+  "홍대·강남·대구·전주 등 전국 방탈출 테마를 동네·난이도·공포도로 찾고 예약 오픈 시간까지 확인하세요. 다녀온 방은 포스터 달력에 기록하면 연말 결산까지 자동으로 만들어져요.";
+
+export const metadata: Metadata = {
+  title: { absolute: title },
+  description,
+  openGraph: { images: [DEFAULT_OG_IMAGE], title, description, url: SITE_URL },
+};
+
+// 순서(운영자 결정 2026-12-16): 많이 누르는 것 먼저. 많이 찾는 방 → 동네 → 조건 → 기간 모음 → 오늘 예약 → 새로 담은 방
 export default function HomePage() {
   return (
     <HomeClient
       discover={
         <>
-          {/* "많이 다녀온 방"(기록 수)은 숫자가 작아 빼고, 예약 페이지 이동 기준 "많이 찾는 방"을 포스터로 맨 위에(운영자 결정 2026-11-26) */}
-          <HomeNewAndHot />
-          {/* 오늘 예약 열리는 방(운영자 요청 2026-12-05) */}
+          <HomeHot />
+          <HomeAreas />
+          <HomeDiscover />
+          <HomeSeason />
           <HomeOpensToday />
           <HomeNewStrip />
-          {/* "지금 화제인 방"(HomeSpotlight)은 빼고 브랜드 카드로(운영자 결정 2026-12-05) */}
-          <HomeBrands />
-          <HomeDiscover />
-          <HomeMystery />
         </>
       }
+      brands={<HomeBrands />}
     />
   );
 }

@@ -4,7 +4,10 @@ import { sortGroupsByPopularity } from "@/lib/popularity";
 import { faqLd, padDescription, regionFaq } from "@/lib/seo";
 import Link from "next/link";
 import ExploreNav from "@/components/ExploreNav";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import AreaPage, { areaData, areaMetadata } from "@/components/AreaPage";
+import { areaByKey, areaHref, areaRedirect, listedAreas } from "@/lib/area";
+import { getSpotlights } from "@/lib/spotlight-server";
 import ThemeList from "@/components/ThemeList";
 import QuizRow from "@/components/QuizRow";
 import CompareTable, { priceRange } from "@/components/CompareTable";
@@ -30,10 +33,19 @@ export const revalidate = 86400;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
-  return (await listedRegions()).map((r) => ({ region: staticParam(r.key) }));
+  const [regions, all, slugs] = await Promise.all([listedRegions(), getAllThemes(), spotlightSlugs()]);
+  return [
+    ...regions.map((r) => r.key as string),
+    ...listedAreas(all).filter((x) => !areaRedirect(x.area, slugs)).map((x) => x.area.key),
+  ].map((key) => ({ region: staticParam(key) }));
 }
 
 type Props = { params: { region: string } };
+
+const spotlightSlugs = async () => new Set((await getSpotlights()).map((s) => s.slug));
+
+// 시도가 아니라 동네(홍대·강남…)면 그 동네. 동네 페이지 내용은 components/AreaPage.tsx
+const areaParam = (param: string) => areaByKey(decodeParam(param) ?? "");
 
 async function load(param: string) {
   const region = decodeParam(param) as Region | null;
@@ -54,6 +66,8 @@ async function load(param: string) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const area = areaParam(params.region);
+  if (area) return (await areaMetadata(area)) ?? { title: "지역을 찾을 수 없어요", robots: { index: false } };
   const data = await load(params.region);
   if (!data) return { title: "지역을 찾을 수 없어요", robots: { index: false } };
   const { region, themes, sections } = data;
@@ -79,6 +93,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function RegionThemesPage({ params }: Props) {
+  const area = areaParam(params.region);
+  if (area) {
+    const to = areaRedirect(area, await spotlightSlugs()); // 수원·부평·동성로는 이미 있는 모음 페이지로
+    if (to) permanentRedirect(to);
+    if (!(await areaData(area))) notFound();
+    return <AreaPage area={area} />;
+  }
   const data = await load(params.region);
   if (!data) notFound();
   const { region, themes, sections } = data;
@@ -88,6 +109,8 @@ export default async function RegionThemesPage({ params }: Props) {
     listedBrands(),
     getAllThemes(),
   ]);
+  const slugs = await spotlightSlugs();
+  const areas = listedAreas(all).filter((x) => x.area.region === region);
   // 이 지역 테마가 하나라도 걸리는 조건만 (링크가 해당 지역 섹션으로 바로 감)
   const conditions = listedConditions(all).filter(({ condition: c }) =>
     themes.some(c.match)
@@ -177,6 +200,17 @@ export default async function RegionThemesPage({ params }: Props) {
             href: brandPages.has(b) ? `/cafe/${b}` : null,
           }))}
         />
+        {areas.length > 0 && (
+          <ul aria-label={`${region} 동네`} className="flex flex-wrap gap-1.5 pt-2">
+            {areas.map(({ area: a, count }) => (
+              <li key={a.key}>
+                <Link href={areaHref(a, slugs)} className={CHIP}>
+                  📍 {a.name} 방탈출 <span className="text-cream/60">{count}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </header>
 
       {hidden.length > 0 && (

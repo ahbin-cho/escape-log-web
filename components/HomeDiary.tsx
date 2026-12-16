@@ -28,16 +28,15 @@ export default function HomeDiary({
     [records]
   );
 
-  if (!ready) return null;
-
-  if (records.length === 0) {
+  // 기록을 읽기 전(서버 HTML 포함)에도 소개 문구를 그려 검색엔진이 읽게 한다
+  if (!ready || records.length === 0) {
     return (
       <section className="rough flex flex-col gap-3 rounded-2xl border-2 border-dashed border-edge/40 bg-panel p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-lg">📓 내 방탈출 다이어리</h2>
+          <h2 className="text-lg">📓 다녀온 방은 기록해</h2>
           <p className="mt-1 text-sm text-cream/65">
-            다녀온 방을 남기면 몇 번째 방인지 세 주고, 연말엔 결산까지 만들어 줘요.
-            먼저 써 보고, 10초 가입하면 계속 보관돼요.
+            달력이 포스터로 채워지고, 몇 번째 방인지, 올해 결산까지 자동으로.{" "}
+            <b className="font-extrabold text-cream">1분이면 기록 끝.</b> 먼저 써 보고 10초 가입하면 계속 보관돼요.
           </p>
         </div>
         <div className="flex shrink-0 gap-2">

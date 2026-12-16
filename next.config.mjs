@@ -7,12 +7,16 @@ const LEGACY_HOSTS = ["escape-log-web-eight.vercel.app", "www.bangtallog.com", "
 const nextConfig = {
   images: { unoptimized: true },
   async redirects() {
-    return LEGACY_HOSTS.map((host) => ({
-      source: "/:path*",
-      has: [{ type: "host", value: host }],
-      destination: "https://talkkaknote.com/:path*",
-      statusCode: 301,
-    }));
+    return [
+      ...LEGACY_HOSTS.map((host) => ({
+        source: "/:path*",
+        has: [{ type: "host", value: host }],
+        destination: "https://talkkaknote.com/:path*",
+        statusCode: 301,
+      })),
+      // 같은 내용이던 연말 모음 둘을 하나로(lib/spotlight.ts RETIRED_SPOTLIGHTS 와 같은 목록)
+      { source: "/spotlight/yearend-2026", destination: "/spotlight/year-end-2026", statusCode: 301 },
+    ];
   },
   experimental: {
     // 인스타 카드 이미지가 서버에서 읽는 글꼴 파일을 배포에 포함

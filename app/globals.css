@@ -156,3 +156,9 @@ input[type="range"].candy-range::-moz-range-thumb {
   .tl-more h3 { @apply truncate text-sm font-extrabold; }
   .tl-more span { @apply block truncate text-xs text-cream/60; }
 }
+
+/* 예약 집계용 #from=… 이 붙은 링크로 옮겨 가면 Next 가 페이지 첫 요소로 스크롤한다.
+   고정 헤더 뒤로 제목이 숨지 않게 헤더 높이 + 위 여백만큼 띄운다(= 맨 위에서 열린다). */
+main > * {
+  scroll-margin-top: 8rem;
+}

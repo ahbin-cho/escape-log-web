@@ -79,6 +79,11 @@ export const SPOTLIGHTS: Spotlight[] = [
   },
 ];
 
+// 내용이 겹쳐 하나로 합친 모음: 없앤 주소 → 남긴 주소. 목록·사이트맵에서 빼고 next.config 의 redirects 가 301 로 넘긴다(고치면 같이).
+export const RETIRED_SPOTLIGHTS: Record<string, string> = {
+  "yearend-2026": "year-end-2026", // 연말 모음이 두 번 등록돼 있었다(2026-12-16)
+};
+
 // 홈에 올릴 것(노출 기간이 지나지 않은 것)
 export function activeSpotlights(list: Spotlight[], todayKst: string): Spotlight[] {
   return list.filter((s) => s.until >= todayKst);

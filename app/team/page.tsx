@@ -215,7 +215,7 @@ export default async function TeamPage({ searchParams }: Props) {
             {picks.map((t, i) => (
               <li key={t.id}>
                 <Link
-                  href={`/theme/${t.id}?from=recommend`}
+                  href={`/theme/${t.id}#from=recommend`}
                   className="group flex gap-4 p-5 transition hover:bg-ink/60 sm:gap-6 sm:px-6"
                 >
                   <span className="w-6 shrink-0 pt-0.5 font-display text-lg text-candy tabular-nums">

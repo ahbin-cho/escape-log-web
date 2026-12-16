@@ -108,7 +108,7 @@ export default async function SpotlightPage({ params }: Props) {
           <ol className="divide-y divide-line border-y border-line">
             {themes.map((t) => (
               <li key={t.id}>
-                <Link href={`/theme/${t.id}?from=spotlight`} className="group flex gap-4 py-4">
+                <Link href={`/theme/${t.id}#from=spotlight`} className="group flex gap-4 py-4">
                   <span className="block w-24 shrink-0 sm:w-28">
                     <Poster src={posterSrc(t.poster_url)} name={t.name} genre={t.genre} />
                   </span>
